@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.tardigrade/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.tgz
+benchmarks/.cache/
+benchmarks/runs/
+__pycache__/
+.env
+.env.*
+!.env.example

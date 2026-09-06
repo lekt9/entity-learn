@@ -1,0 +1,22 @@
+{
+  "liveModelCalls": 0,
+  "answerAccuracyResultsAvailable": false,
+  "longmemeval": {
+    "schemaValidatedCases": 500,
+    "reorderedHaystacks": 211,
+    "preparedPilotCases": 7,
+    "preparedIngestionChunks": 546,
+    "plan": "agent-longmemeval-s-plan.json"
+  },
+  "personamemV2": {
+    "split": "benchmark/text, 32k histories",
+    "datasetRows": 5000,
+    "requestedCapabilityPilotCases": 7,
+    "capabilityPilotPreparation": "blocked: Hugging Face returned HTTP 429 on additional history downloads",
+    "preparedSmokeCases": 1,
+    "preparedSmokeIngestionChunks": 20,
+    "smokePlan": "agent-personamem-v2-smoke-plan.json",
+    "note": "The one-case cached smoke is separate from, not a replacement for, the seven-case selection. Retry the original seven-case preparation after the public download rate limit clears."
+  },
+  "executionBlocker": "Reader/judge model choice and total spending authorization are not yet agreed."
+}

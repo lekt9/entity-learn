@@ -1,0 +1,153 @@
+{
+  "schema": "entity-learn.memory-benchmark/v1",
+  "createdAt": "2026-09-05T23:51:56.776Z",
+  "runtime": {
+    "node": "v24.18.1",
+    "platform": "linux",
+    "osRelease": "6.16.12-drmexec7-valve24.5-1-neptune-616-drm-exec-gf253f5da553e",
+    "cpu": "AMD Custom CPU 1772"
+  },
+  "code": {
+    "commit": "3845453304f1da7387e19717fe47560b55fd9813",
+    "sha256": "bcebc96db454b4dd3b0a8dc7254740483cc99082478d923bf44581f1b1363b6e",
+    "files": {
+      "benchmarks/fetch.ts": "123b2055366eb5d5c2418b69e52955ae58323f1d17cd11fb4352e8c721c887d9",
+      "benchmarks/locomo.ts": "ce3ef43716a2788939fc6fc150dcc9deb51ec3d4638e0e1b918f63df7afccaeb",
+      "benchmarks/run.ts": "5f50bb92bb06af8d95a826b30561318428388a2a8003a35b5cc5940ec889b6d8",
+      "lib/bootstrap.ts": "6fe971f774773818692b92533eaf7e00a990a40a94063419b07a035d052a6668",
+      "lib/cli.ts": "c5cecf39c81c8caf2d19570cc686084bd0c203bc3e7aa152c4f787de987f257c",
+      "lib/codec.ts": "ae78c6cdb995871c8fe01b83723e320d1892d8d4829cd0f8b3cf107989ad5512",
+      "lib/entity-learn.ts": "6ffa61ca88e6989c9815d0c35f53385a4e8391f5dcb924e6f35f8379f9d588a9",
+      "lib/imports.ts": "8e93b24c2f7804032aac0257e39ad6b994bd97ab9ffab4a08661983f9297c299",
+      "lib/index.ts": "ff8317bef236a18251809999427b62f7bbb29fa1913847eb54eee6dd22fa9ebf",
+      "lib/journal.ts": "7ed813d56e4e086457668f042aa507d5f81e609fb43f3d3ddc8c703cfe66d1a1",
+      "lib/memory.ts": "0a6b86fe66f60cae188f5eea69418cc224bdcc1ad9eae217f576877b970b38c0",
+      "lib/recall.ts": "f3eaa312657f0ca42fce1a41c5fc009e18d550d5d1b5b85ff40c180d73616f37",
+      "lib/sources.ts": "a3d2416fe263c65cb03d682366256d7dfafe87062680a73af49c2683edf5b3cf",
+      "lib/tardigrade-logs.ts": "30746c03cb4c7c651e396b48e369295814152c968542461d7bc5bee605510d2e",
+      "lib/tardigrade.ts": "2715e5f09363a9ea66632e26dfa1e3add69db22373ec9b66fd371c78494594d2",
+      "lib/types.ts": "fa528188c5ace2cfbd144f12e4c7b5cd416bc9040240ef9a8fb20209e12417c9",
+      "package.json": "923ea0509ca3a671d5d25a14de369917ec434258f5bd87f69484c4ab05ca2a8a"
+    }
+  },
+  "modelCalls": 0,
+  "modelSpendUsd": 0,
+  "suite": "synthetic-systems",
+  "protocol": "30 evenly spaced identifier lookups per size; warm reads; sequential FULL-synchronous durable writes; no semantic-quality claim",
+  "measurements": [
+    {
+      "observations": 100,
+      "writeLatencyMs": {
+        "n": 100,
+        "mean": 3.0690918700000025,
+        "p50": 2.8176940000000172,
+        "p95": 4.426072000000005,
+        "p99": 6.509788999999998,
+        "max": 10.012539000000004
+      },
+      "queries": {
+        "default_candidates": {
+          "latencyMs": {
+            "n": 30,
+            "mean": 6.202709833333332,
+            "p50": 5.835054000000014,
+            "p95": 8.414813000000038,
+            "p99": 11.267724000000044,
+            "max": 11.267724000000044
+          },
+          "hitRate": 1,
+          "candidateCappedQueries": 0
+        },
+        "full_candidates": {
+          "latencyMs": {
+            "n": 30,
+            "mean": 6.116543600000005,
+            "p50": 5.290673000000027,
+            "p95": 8.985893000000033,
+            "p99": 10.078062000000045,
+            "max": 10.078062000000045
+          },
+          "hitRate": 1,
+          "candidateCappedQueries": 0
+        }
+      }
+    },
+    {
+      "observations": 1000,
+      "writeLatencyMs": {
+        "n": 1000,
+        "mean": 3.144745129000007,
+        "p50": 2.687380000000303,
+        "p95": 4.694023000000016,
+        "p99": 6.827485000000252,
+        "max": 55.842996000000085
+      },
+      "queries": {
+        "default_candidates": {
+          "latencyMs": {
+            "n": 30,
+            "mean": 54.056315399999875,
+            "p50": 53.2217899999996,
+            "p95": 70.91317100000015,
+            "p99": 71.38673899999958,
+            "max": 71.38673899999958
+          },
+          "hitRate": 1,
+          "candidateCappedQueries": 0
+        },
+        "full_candidates": {
+          "latencyMs": {
+            "n": 30,
+            "mean": 53.02995176666666,
+            "p50": 50.51351999999952,
+            "p95": 71.30921399999988,
+            "p99": 71.31797000000006,
+            "max": 71.31797000000006
+          },
+          "hitRate": 1,
+          "candidateCappedQueries": 0
+        }
+      }
+    },
+    {
+      "observations": 5000,
+      "writeLatencyMs": {
+        "n": 5000,
+        "mean": 3.33265857340001,
+        "p50": 2.659827999999834,
+        "p95": 4.756049999999959,
+        "p99": 11.530475999999908,
+        "max": 165.90973200000008
+      },
+      "queries": {
+        "default_candidates": {
+          "latencyMs": {
+            "n": 30,
+            "mean": 105.41876493333366,
+            "p50": 108.26954500000284,
+            "p95": 152.46150900000066,
+            "p99": 154.3809190000029,
+            "max": 154.3809190000029
+          },
+          "hitRate": 0.4,
+          "candidateCappedQueries": 30
+        },
+        "full_candidates": {
+          "latencyMs": {
+            "n": 30,
+            "mean": 232.2288507666669,
+            "p50": 235.3156569999992,
+            "p95": 279.9849959999992,
+            "p99": 282.1522210000003,
+            "max": 282.1522210000003
+          },
+          "hitRate": 1,
+          "candidateCappedQueries": 0
+        }
+      }
+    }
+  ],
+  "databaseBytesAfterClose": 13459456,
+  "elapsedSeconds": 34.141158906,
+  "peakRssKiB": 403412
+}

@@ -1,0 +1,29 @@
+apiVersion: cell/v0
+kind: Cell
+metadata:
+  name: agent-memory-verification
+  description: Offline build, typechecking, dataset leak tests and native Tardigrade fixture-provider integration.
+spec:
+  membrane:
+    inputs:
+      config: { schema: object }
+    outputs:
+      result: { schema: object }
+    caps:
+      allow_write: ["out/**", "outputs/**"]
+      allow_net: []
+      allow_spawn: true
+  run:
+    kind: python
+    code: |
+      def run(inputs, ctx):
+          import pathlib, subprocess
+          root = pathlib.Path(inputs["config"]["root"]).resolve(strict=True)
+          test = subprocess.run(["npm", "test"], cwd=root, capture_output=True, text=True, timeout=300)
+          if test.returncode:
+              raise RuntimeError(test.stdout[-10000:] + test.stderr[-10000:])
+          return {"result": {"passed": True, "liveModelCalls": 0,
+                             "note": "Model responses are test fixtures, not benchmark accuracy.",
+                             "stdout": test.stdout, "stderr": test.stderr}}
+  policy:
+    determinism: best_effort

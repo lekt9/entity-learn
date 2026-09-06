@@ -1,0 +1,465 @@
+{
+  "schema": "entity-memory/live-smoke-summary/v1",
+  "generatedAt": "2026-09-06T03:36:43.351300+00:00",
+  "model": "glm-5.3-flash",
+  "gateway": "https://gateway.codegraff.com/v1",
+  "authorizedTotalUsd": 5,
+  "complete": false,
+  "distinctSelectedCases": 2,
+  "fullMemoryAnswered": 0,
+  "fullMemoryAccuracy": null,
+  "physicalRequests": 84,
+  "requestsWithUnknownUsage": 3,
+  "reportedTokenTotals": {
+    "promptTokens": 549011,
+    "completionTokens": 63312
+  },
+  "knownUsageAccountedUsd": 0.057003825,
+  "unknownUsageReservedUsd": 0.0356352,
+  "accountedUsd": 0.09263902500000001,
+  "attempts": [
+    {
+      "label": "initial-personamem",
+      "dataset": "personamem-v2-text-32k",
+      "category": "anti_stereotypical_pref",
+      "abstention": false,
+      "runPath": "benchmarks/runs/agent-codegraff-smoke-v1/personamem-live",
+      "planSha256": "e7c1dffc1781aeab1987b009266b445776c4fa9a6e5c48176a76d67dd28f325d",
+      "inputSha256": "ec1d36ecfb8b3e0f6ebbc296057da78aa8ee66f433dfc03e534bef2bef39c796",
+      "sourceSha256": {
+        "package.json": "531e29edd132da02f98cb641ad1a74e22da831475ba0953c0681118f25333784",
+        "package-lock.json": "0e8e805175908de41f70c66c44fb7aa2a88fe9abe55d584341449505a912f1b5",
+        "lib/memory.ts": "0a6b86fe66f60cae188f5eea69418cc224bdcc1ad9eae217f576877b970b38c0",
+        "lib/journal.ts": "7ed813d56e4e086457668f042aa507d5f81e609fb43f3d3ddc8c703cfe66d1a1",
+        "lib/codec.ts": "ae78c6cdb995871c8fe01b83723e320d1892d8d4829cd0f8b3cf107989ad5512",
+        "lib/cli.ts": "c5cecf39c81c8caf2d19570cc686084bd0c203bc3e7aa152c4f787de987f257c",
+        "lib/imports.ts": "8e93b24c2f7804032aac0257e39ad6b994bd97ab9ffab4a08661983f9297c299",
+        "lib/tardigrade-logs.ts": "30746c03cb4c7c651e396b48e369295814152c968542461d7bc5bee605510d2e",
+        "lib/tardigrade.ts": "2715e5f09363a9ea66632e26dfa1e3add69db22373ec9b66fd371c78494594d2",
+        "lib/sources.ts": "a3d2416fe263c65cb03d682366256d7dfafe87062680a73af49c2683edf5b3cf",
+        "lib/bootstrap.ts": "6fe971f774773818692b92533eaf7e00a990a40a94063419b07a035d052a6668",
+        "lib/index.ts": "ff8317bef236a18251809999427b62f7bbb29fa1913847eb54eee6dd22fa9ebf",
+        "lib/types.ts": "fa528188c5ace2cfbd144f12e4c7b5cd416bc9040240ef9a8fb20209e12417c9",
+        "lib/entity-learn.ts": "6ffa61ca88e6989c9815d0c35f53385a4e8391f5dcb924e6f35f8379f9d588a9",
+        "lib/recall.ts": "f3eaa312657f0ca42fce1a41c5fc009e18d550d5d1b5b85ff40c180d73616f37",
+        "benchmarks/agent/grading.ts": "ec9485e7ca82c876e2fee7d4d8e3499cedbf18e74a23b5b4e0d1824e760d1a57",
+        "benchmarks/agent/test_datasets.py": "03fb2c9762ac12867a8fc2be39e0a6632aa886407aaf7dd20ce74c680b06abc9",
+        "benchmarks/agent/run.ts": "9e5136373f780c5477b5663e1ef8a2199c8e260d79336f112c6eca1599626726",
+        "benchmarks/agent/model.ts": "fd939b3a15d6fdde2b8a835d94e3fed23493a1f23e03863a9092be9d5328ab74",
+        "benchmarks/agent/loop.ts": "67676d7b791b5fac90262fc64ec8b898535cfce53f298bb7017d14808fdf756d",
+        "benchmarks/agent/sandbox.ts": "1ed3c5231f491957e8e5994d396fe7f1c731da61e50eb61f1c8e4cc41ebd0266",
+        "benchmarks/agent/datasets.py": "3f0946b5bd72f314403ed213509cf9b63766798a1ed2d574c043c2b0455e0405"
+      },
+      "config": {
+        "maxUsd": 1.5,
+        "reader": {
+          "baseUrl": "https://gateway.codegraff.com/v1",
+          "model": "glm-5.3-flash",
+          "apiKeyEnv": "CODEGRAFF_API_KEY",
+          "promptUsdPerMillion": 0.075,
+          "completionUsdPerMillion": 0.25,
+          "maxInputTokens": 131072,
+          "maxOutputTokens": 8192,
+          "maxCallsPerTurn": 10,
+          "temperature": 0
+        },
+        "judgeProfile": "custom",
+        "judge": {
+          "baseUrl": "https://gateway.codegraff.com/v1",
+          "model": "glm-5.3-flash",
+          "apiKeyEnv": "CODEGRAFF_API_KEY",
+          "promptUsdPerMillion": 0.075,
+          "completionUsdPerMillion": 0.25,
+          "maxInputTokens": 32768,
+          "maxOutputTokens": 8192,
+          "maxCallsPerTurn": 1,
+          "temperature": 0
+        }
+      },
+      "grading": {
+        "method": "deterministic-mcq",
+        "model": null
+      },
+      "requestBounds": {
+        "warning": "pre-fix cancellation hang; native 30s first/idle and 90s total limits were not sufficient"
+      },
+      "selectedCases": 1,
+      "completed": false,
+      "interrupted": true,
+      "stop": "signal",
+      "ingestion": {
+        "selectedChunks": 20,
+        "completedChunks": 0,
+        "settledAttempts": 0,
+        "notes": "Initial in-flight ingestion never settled and is absent from case.json"
+      },
+      "arms": {
+        "no-memory": {
+          "answered": true,
+          "correct": false
+        },
+        "memory-only": {
+          "answered": false,
+          "correct": null
+        },
+        "memory": {
+          "answered": false,
+          "correct": null
+        }
+      },
+      "wallMs": null,
+      "physicalRequests": 2,
+      "requestsWithUnknownUsage": 1,
+      "reportedTokenTotals": {
+        "promptTokens": 453,
+        "completionTokens": 1352
+      },
+      "knownUsageAccountedUsd": 0.00037197500000000003,
+      "unknownUsageReservedUsd": 0.011878399999999999,
+      "accountedUsd": 0.012250374999999999,
+      "packageCallsAndRecallChecks": {},
+      "packageErrors": {},
+      "codeErrors": [],
+      "memoryStore": {
+        "integrity": "ok",
+        "acceptedRemembers": 0,
+        "acceptedCorrections": 0,
+        "counts": {
+          "observations": 0,
+          "heads": 0,
+          "sources": 1,
+          "artifacts": 0
+        }
+      },
+      "closedDatabaseBytes": null,
+      "observedEndpoints": [
+        {
+          "endpoint": {
+            "model": "glm-5.3-flash",
+            "provider": "openai-compatible",
+            "routedModel": "glm-5.3-flash"
+          },
+          "events": 1
+        }
+      ],
+      "host": {
+        "samples": 58,
+        "minimumAvailableGiB": 11.024532318115234,
+        "maximumLoad1": 4.8818359375,
+        "outputDevice": 66312,
+        "cpu": "AMD Custom CPU 1772"
+      }
+    },
+    {
+      "label": "personamem",
+      "dataset": "personamem-v2-text-32k",
+      "category": "anti_stereotypical_pref",
+      "abstention": false,
+      "runPath": "benchmarks/runs/agent-codegraff-smoke-v2/personamem",
+      "planSha256": "8e603c982e9603f1638d09c404ed80e14fefbd49f0e2cb0fac4145f1bc45e748",
+      "inputSha256": "ec1d36ecfb8b3e0f6ebbc296057da78aa8ee66f433dfc03e534bef2bef39c796",
+      "sourceSha256": {
+        "package.json": "531e29edd132da02f98cb641ad1a74e22da831475ba0953c0681118f25333784",
+        "package-lock.json": "0e8e805175908de41f70c66c44fb7aa2a88fe9abe55d584341449505a912f1b5",
+        "lib/memory.ts": "0a6b86fe66f60cae188f5eea69418cc224bdcc1ad9eae217f576877b970b38c0",
+        "lib/journal.ts": "7ed813d56e4e086457668f042aa507d5f81e609fb43f3d3ddc8c703cfe66d1a1",
+        "lib/codec.ts": "ae78c6cdb995871c8fe01b83723e320d1892d8d4829cd0f8b3cf107989ad5512",
+        "lib/cli.ts": "c5cecf39c81c8caf2d19570cc686084bd0c203bc3e7aa152c4f787de987f257c",
+        "lib/imports.ts": "8e93b24c2f7804032aac0257e39ad6b994bd97ab9ffab4a08661983f9297c299",
+        "lib/tardigrade-logs.ts": "30746c03cb4c7c651e396b48e369295814152c968542461d7bc5bee605510d2e",
+        "lib/tardigrade.ts": "2715e5f09363a9ea66632e26dfa1e3add69db22373ec9b66fd371c78494594d2",
+        "lib/sources.ts": "a3d2416fe263c65cb03d682366256d7dfafe87062680a73af49c2683edf5b3cf",
+        "lib/bootstrap.ts": "6fe971f774773818692b92533eaf7e00a990a40a94063419b07a035d052a6668",
+        "lib/index.ts": "ff8317bef236a18251809999427b62f7bbb29fa1913847eb54eee6dd22fa9ebf",
+        "lib/types.ts": "fa528188c5ace2cfbd144f12e4c7b5cd416bc9040240ef9a8fb20209e12417c9",
+        "lib/entity-learn.ts": "6ffa61ca88e6989c9815d0c35f53385a4e8391f5dcb924e6f35f8379f9d588a9",
+        "lib/recall.ts": "f3eaa312657f0ca42fce1a41c5fc009e18d550d5d1b5b85ff40c180d73616f37",
+        "benchmarks/agent/grading.ts": "ec9485e7ca82c876e2fee7d4d8e3499cedbf18e74a23b5b4e0d1824e760d1a57",
+        "benchmarks/agent/test_datasets.py": "03fb2c9762ac12867a8fc2be39e0a6632aa886407aaf7dd20ce74c680b06abc9",
+        "benchmarks/agent/run.ts": "a78a4874281bbd98cfbd000d22e933ec1e7cdcc4714eab24517d1bd63d8685ab",
+        "benchmarks/agent/model.ts": "ed14a499cd63c6869a16be92854099e5de5998961bd4012fa0b19fa8ca299cad",
+        "benchmarks/agent/loop.ts": "67676d7b791b5fac90262fc64ec8b898535cfce53f298bb7017d14808fdf756d",
+        "benchmarks/agent/sandbox.ts": "1ed3c5231f491957e8e5994d396fe7f1c731da61e50eb61f1c8e4cc41ebd0266",
+        "benchmarks/agent/datasets.py": "3f0946b5bd72f314403ed213509cf9b63766798a1ed2d574c043c2b0455e0405"
+      },
+      "config": {
+        "maxUsd": 1.48,
+        "reader": {
+          "baseUrl": "https://gateway.codegraff.com/v1",
+          "model": "glm-5.3-flash",
+          "apiKeyEnv": "CODEGRAFF_API_KEY",
+          "promptUsdPerMillion": 0.075,
+          "completionUsdPerMillion": 0.25,
+          "maxInputTokens": 131072,
+          "maxOutputTokens": 8192,
+          "maxCallsPerTurn": 10,
+          "temperature": 0
+        },
+        "judgeProfile": "custom",
+        "judge": {
+          "baseUrl": "https://gateway.codegraff.com/v1",
+          "model": "glm-5.3-flash",
+          "apiKeyEnv": "CODEGRAFF_API_KEY",
+          "promptUsdPerMillion": 0.075,
+          "completionUsdPerMillion": 0.25,
+          "maxInputTokens": 32768,
+          "maxOutputTokens": 8192,
+          "maxCallsPerTurn": 1,
+          "temperature": 0
+        }
+      },
+      "grading": {
+        "method": "deterministic-mcq",
+        "model": null
+      },
+      "requestBounds": {
+        "firstChunkMs": 30000,
+        "idleMs": 30000,
+        "totalMs": 90000,
+        "maxResponseBytes": 33554432
+      },
+      "selectedCases": 1,
+      "completed": false,
+      "interrupted": false,
+      "stop": "model_request_timeout",
+      "ingestion": {
+        "selectedChunks": 20,
+        "completedChunks": 1,
+        "settledAttempts": 2,
+        "notes": null
+      },
+      "arms": {
+        "no-memory": {
+          "answered": true,
+          "correct": false
+        },
+        "memory-only": {
+          "answered": false,
+          "correct": null
+        },
+        "memory": {
+          "answered": false,
+          "correct": null
+        }
+      },
+      "wallMs": 443724.491082,
+      "physicalRequests": 11,
+      "requestsWithUnknownUsage": 1,
+      "reportedTokenTotals": {
+        "promptTokens": 57243,
+        "completionTokens": 12977
+      },
+      "knownUsageAccountedUsd": 0.007537475,
+      "unknownUsageReservedUsd": 0.011878399999999999,
+      "accountedUsd": 0.019415875,
+      "packageCallsAndRecallChecks": {
+        "memory.sources": 1,
+        "memory.recall": 11,
+        "memory.refresh": 2,
+        "memory.remember": 8,
+        "nonemptyRecallCalls": 5,
+        "recallCallsWithPriorThreadMemories": 3,
+        "memory.get": 1,
+        "memory.history": 2
+      },
+      "packageErrors": {
+        "memory.sources:schema_error": 1
+      },
+      "codeErrors": [],
+      "memoryStore": {
+        "integrity": "ok",
+        "acceptedRemembers": 8,
+        "acceptedCorrections": 0,
+        "counts": {
+          "observations": 10,
+          "heads": 10,
+          "sources": 2,
+          "artifacts": 10
+        }
+      },
+      "closedDatabaseBytes": 458752,
+      "observedEndpoints": [
+        {
+          "endpoint": {
+            "model": "glm-5.3-flash",
+            "provider": "openai-compatible",
+            "routedModel": "glm-5.3-flash"
+          },
+          "events": 10
+        }
+      ],
+      "host": {
+        "samples": 89,
+        "minimumAvailableGiB": 12.59368896484375,
+        "maximumLoad1": 5.89013671875,
+        "outputDevice": 66312,
+        "cpu": "AMD Custom CPU 1772"
+      }
+    },
+    {
+      "label": "longmemeval",
+      "dataset": "longmemeval-s",
+      "category": "multi-session",
+      "abstention": true,
+      "runPath": "benchmarks/runs/agent-codegraff-smoke-v2/longmemeval",
+      "planSha256": "4d182bd2c0005d151007565326b3c421530bb707bc26fc64993fa2fc1323d9dc",
+      "inputSha256": "6c183672b04b8c59320c841364dbb9d771d26a180e309396f1d7288a3b488746",
+      "sourceSha256": {
+        "package.json": "531e29edd132da02f98cb641ad1a74e22da831475ba0953c0681118f25333784",
+        "package-lock.json": "0e8e805175908de41f70c66c44fb7aa2a88fe9abe55d584341449505a912f1b5",
+        "lib/memory.ts": "0a6b86fe66f60cae188f5eea69418cc224bdcc1ad9eae217f576877b970b38c0",
+        "lib/journal.ts": "7ed813d56e4e086457668f042aa507d5f81e609fb43f3d3ddc8c703cfe66d1a1",
+        "lib/codec.ts": "ae78c6cdb995871c8fe01b83723e320d1892d8d4829cd0f8b3cf107989ad5512",
+        "lib/cli.ts": "c5cecf39c81c8caf2d19570cc686084bd0c203bc3e7aa152c4f787de987f257c",
+        "lib/imports.ts": "8e93b24c2f7804032aac0257e39ad6b994bd97ab9ffab4a08661983f9297c299",
+        "lib/tardigrade-logs.ts": "30746c03cb4c7c651e396b48e369295814152c968542461d7bc5bee605510d2e",
+        "lib/tardigrade.ts": "2715e5f09363a9ea66632e26dfa1e3add69db22373ec9b66fd371c78494594d2",
+        "lib/sources.ts": "a3d2416fe263c65cb03d682366256d7dfafe87062680a73af49c2683edf5b3cf",
+        "lib/bootstrap.ts": "6fe971f774773818692b92533eaf7e00a990a40a94063419b07a035d052a6668",
+        "lib/index.ts": "ff8317bef236a18251809999427b62f7bbb29fa1913847eb54eee6dd22fa9ebf",
+        "lib/types.ts": "fa528188c5ace2cfbd144f12e4c7b5cd416bc9040240ef9a8fb20209e12417c9",
+        "lib/entity-learn.ts": "6ffa61ca88e6989c9815d0c35f53385a4e8391f5dcb924e6f35f8379f9d588a9",
+        "lib/recall.ts": "f3eaa312657f0ca42fce1a41c5fc009e18d550d5d1b5b85ff40c180d73616f37",
+        "benchmarks/agent/grading.ts": "ec9485e7ca82c876e2fee7d4d8e3499cedbf18e74a23b5b4e0d1824e760d1a57",
+        "benchmarks/agent/test_datasets.py": "03fb2c9762ac12867a8fc2be39e0a6632aa886407aaf7dd20ce74c680b06abc9",
+        "benchmarks/agent/run.ts": "a78a4874281bbd98cfbd000d22e933ec1e7cdcc4714eab24517d1bd63d8685ab",
+        "benchmarks/agent/model.ts": "ed14a499cd63c6869a16be92854099e5de5998961bd4012fa0b19fa8ca299cad",
+        "benchmarks/agent/loop.ts": "67676d7b791b5fac90262fc64ec8b898535cfce53f298bb7017d14808fdf756d",
+        "benchmarks/agent/sandbox.ts": "1ed3c5231f491957e8e5994d396fe7f1c731da61e50eb61f1c8e4cc41ebd0266",
+        "benchmarks/agent/datasets.py": "3f0946b5bd72f314403ed213509cf9b63766798a1ed2d574c043c2b0455e0405"
+      },
+      "config": {
+        "maxUsd": 3.5,
+        "reader": {
+          "baseUrl": "https://gateway.codegraff.com/v1",
+          "model": "glm-5.3-flash",
+          "apiKeyEnv": "CODEGRAFF_API_KEY",
+          "promptUsdPerMillion": 0.075,
+          "completionUsdPerMillion": 0.25,
+          "maxInputTokens": 131072,
+          "maxOutputTokens": 8192,
+          "maxCallsPerTurn": 10,
+          "temperature": 0
+        },
+        "judgeProfile": "custom",
+        "judge": {
+          "baseUrl": "https://gateway.codegraff.com/v1",
+          "model": "glm-5.3-flash",
+          "apiKeyEnv": "CODEGRAFF_API_KEY",
+          "promptUsdPerMillion": 0.075,
+          "completionUsdPerMillion": 0.25,
+          "maxInputTokens": 32768,
+          "maxOutputTokens": 8192,
+          "maxCallsPerTurn": 1,
+          "temperature": 0
+        }
+      },
+      "grading": {
+        "method": "longmemeval-rubric",
+        "profile": "custom",
+        "model": "glm-5.3-flash",
+        "maxOutputTokens": 8192,
+        "referenceSettings": false
+      },
+      "requestBounds": {
+        "firstChunkMs": 30000,
+        "idleMs": 30000,
+        "totalMs": 90000,
+        "maxResponseBytes": 33554432
+      },
+      "selectedCases": 1,
+      "completed": false,
+      "interrupted": false,
+      "stop": "model_request_timeout",
+      "ingestion": {
+        "selectedChunks": 81,
+        "completedChunks": 13,
+        "settledAttempts": 14,
+        "notes": null
+      },
+      "arms": {
+        "no-memory": {
+          "answered": true,
+          "correct": false
+        },
+        "memory-only": {
+          "answered": false,
+          "correct": null
+        },
+        "memory": {
+          "answered": false,
+          "correct": null
+        }
+      },
+      "wallMs": 1483925.736611,
+      "physicalRequests": 71,
+      "requestsWithUnknownUsage": 1,
+      "reportedTokenTotals": {
+        "promptTokens": 491315,
+        "completionTokens": 48983
+      },
+      "knownUsageAccountedUsd": 0.049094375,
+      "unknownUsageReservedUsd": 0.011878399999999999,
+      "accountedUsd": 0.060972775000000014,
+      "packageCallsAndRecallChecks": {
+        "memory.recall": 45,
+        "memory.sources": 10,
+        "memory.refresh": 14,
+        "memory.remember": 37,
+        "nonemptyRecallCalls": 34,
+        "recallCallsWithPriorThreadMemories": 33,
+        "memory.get": 7,
+        "memory.history": 1
+      },
+      "packageErrors": {
+        "memory.sources:schema_error": 6,
+        "memory.remember:head_conflict": 2,
+        "memory.remember:schema_error": 1
+      },
+      "codeErrors": [
+        {
+          "lane": "ingest-00007",
+          "error": "TypeError: not a function"
+        }
+      ],
+      "memoryStore": {
+        "integrity": "ok",
+        "acceptedRemembers": 34,
+        "acceptedCorrections": 4,
+        "counts": {
+          "observations": 48,
+          "heads": 44,
+          "sources": 14,
+          "artifacts": 48
+        }
+      },
+      "closedDatabaseBytes": 2486272,
+      "observedEndpoints": [
+        {
+          "endpoint": {
+            "model": "glm-5.3-flash",
+            "provider": "openai-compatible",
+            "routedModel": "glm-5.3-flash"
+          },
+          "events": 70
+        }
+      ],
+      "host": {
+        "samples": 297,
+        "minimumAvailableGiB": 12.05184555053711,
+        "maximumLoad1": 5.8251953125,
+        "outputDevice": 66312,
+        "cpu": "AMD Custom CPU 1772"
+      }
+    }
+  ],
+  "limitations": [
+    "One fixed case per dataset, not representative accuracy. Memory-backed answer phases were never reached.",
+    "Both revised attempts ended on a 90-second model deadline; no model, sample, prompt, or resource changes were made within a run.",
+    "The initial attempt was interrupted during a native response-tee cancellation hang. Its in-flight trace and final aggregate were not completed; retained case checkpoints take precedence over initial report zeros.",
+    "Initial failure, all reservations, the offline reproducer, and one explicitly disclosed fresh attempt are retained. Exact historical source snapshots match every recorded SHA256.",
+    "GLM is an alias, not a dated snapshot. LongMemEval uses the custom GLM judge, not the reference GPT-4o judge. Both fresh no-memory controls were graded incorrect.",
+    "Accounted cost uses configured uncached token prices; unknown requests retain full reservations. This is not a reconciled provider invoice.",
+    "Cold-start ingestion is unamortized. Timings include unsuccessful work, provider latency, orchestration and host contention; this was not an idle dedicated host."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "cell": "3064208f6a63deb0083e2561d8d1f17b6b4c5b8037ed7fce590fefa8034f2bcd",
+  "cell_path": "/home/deck/work/entity-learn/benchmarks/memory.cell.yaml",
+  "children": {},
+  "digest": "7092ba5b0bfa7b445731ae4fdbe6454358d7f0f7b030f7c79e34b0091e6cb30b",
+  "evidence": [
+    {
+      "digest": "ea9eabeceebdd6dfaf9833201ddba2f40b39ea6ee5b3f3fcc8537e9dfabbc4f1",
+      "port": "config"
+    }
+  ],
+  "inputs": {
+    "config": "ea9eabeceebdd6dfaf9833201ddba2f40b39ea6ee5b3f3fcc8537e9dfabbc4f1"
+  },
+  "outputs": {
+    "result": "caa2e72cabb442204969fc665a569f6e6d65050d1abd4ed9a1d597b44f67fe6a"
+  },
+  "produced_by": "bc03cba09571d1fa8af462e419525b33bf50367886cb0c4676e632d5be437a10"
+}

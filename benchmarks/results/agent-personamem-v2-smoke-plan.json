@@ -1,0 +1,47 @@
+{
+  "protocol": "tardigrade-personal-memory/v1",
+  "dataset": "personamem-v2-text-32k",
+  "split": "pilot",
+  "seed": "personal-memory-v1",
+  "sampling": "stratified",
+  "totalDatasetCases": 5000,
+  "partitionCases": 1001,
+  "selected": [
+    {
+      "id": "row-951",
+      "category": "anti_stereotypical_pref",
+      "abstention": false,
+      "chunks": 20
+    }
+  ],
+  "sourceReceipts": [
+    {
+      "file": "personamem-v2-text.csv",
+      "url": "https://huggingface.co/datasets/bowen-upenn/PersonaMem-v2/resolve/0622e56d1cc6f1bc990a5100a6ec4022a60e66a6/benchmark/text/benchmark.csv",
+      "method": "GET",
+      "bytes": 42426457,
+      "sha256": "95f2a8a324aab7baf2af937feae12731369e2abf7cad5ab3e170594cb25a3e52"
+    },
+    {
+      "file": "meta/chat_history_250913_163134_persona584.json",
+      "url": "https://huggingface.co/api/datasets/bowen-upenn/PersonaMem-v2/paths-info/0622e56d1cc6f1bc990a5100a6ec4022a60e66a6",
+      "method": "POST",
+      "bytes": 154,
+      "sha256": "d58977f195311c202c801393aae122aa3132a8b6a28e1a863f62cb98214a3026",
+      "requestSha256": "8b816c3cd5b6622f4f468a6bba6d5994d3f4b701c979b0f41344c29b5a1f0a52"
+    },
+    {
+      "file": "data/chat_history_32k/chat_history_250913_163134_persona584.json",
+      "url": "https://huggingface.co/datasets/bowen-upenn/PersonaMem-v2/resolve/0622e56d1cc6f1bc990a5100a6ec4022a60e66a6/data/chat_history_32k/chat_history_250913_163134_persona584.json",
+      "method": "GET",
+      "bytes": 180110,
+      "sha256": "64f46173de0449361f8682ea8f7ffa0e5c64aca6f0e470d16910f557c5f0ea7f"
+    }
+  ],
+  "inputSha256": "ec1d36ecfb8b3e0f6ebbc296057da78aa8ee66f433dfc03e534bef2bef39c796",
+  "ingestionChunks": 20,
+  "historyBytes": 177066,
+  "suppliedProfilesIncluded": false,
+  "modelsCalled": 0,
+  "preparerSha256": "3f0946b5bd72f314403ed213509cf9b63766798a1ed2d574c043c2b0455e0405"
+}

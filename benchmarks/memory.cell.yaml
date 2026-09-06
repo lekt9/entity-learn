@@ -1,0 +1,21 @@
+apiVersion: cell/v0
+kind: Cell
+metadata:
+  name: memory-benchmark
+  description: Run a pinned offline memory benchmark and emit measured retrieval or systems metrics.
+spec:
+  membrane:
+    inputs:
+      config: { schema: object }
+    outputs:
+      result: { schema: object }
+    caps:
+      allow_write: ["out/**", "outputs/**"]
+      allow_net: []
+      allow_spawn: true
+  run:
+    kind: exec
+    command: ["node", "--experimental-strip-types", "./run.ts", "--cell"]
+    timeout_ms: 900000
+  policy:
+    determinism: best_effort

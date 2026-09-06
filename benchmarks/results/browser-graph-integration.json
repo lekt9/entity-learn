@@ -1,0 +1,193 @@
+{
+  "schema": "entity-memory/browser-graph-integration/v1",
+  "recordedAt": "2026-09-06T12:43:34.593078+00:00",
+  "implemented": [
+    "bounded canonical read-only library graph",
+    "browser pointer search via bounded Memory.scan, preserving local embedding provider and response retention",
+    "value-free native keyed automatic-index receipts in Node and Worker hosts",
+    "authenticated /api/control/memory-graph with owner-bound knowledge and independent native browser log windows",
+    "/control Node graph tab, deterministic diagram, list, metadata/adjacency inspector, filter, pagination and existing refresh"
+  ],
+  "bounds": {
+    "knowledgeRoots": 32,
+    "libraryMaximumRoots": 64,
+    "nodesPerLane": 128,
+    "edgesPerLane": 384,
+    "graphBytesPerLane": 131072,
+    "diagramNodes": 64,
+    "browserLogWindow": 1024,
+    "browserReadBatchMaximum": 129,
+    "browserStructuralEventBytes": 4194304,
+    "pointerSearchCandidates": 10000,
+    "pointerSearchCorpusBytes": 16777216,
+    "pointerSearchResultBytes": 24000
+  },
+  "verification": {
+    "library": {
+      "passed": true,
+      "tests": 92,
+      "expectations": 606,
+      "files": 9,
+      "buildAndTypecheck": true,
+      "seconds": 10.59
+    },
+    "unlockFocused": {
+      "passed": true,
+      "tests": 54,
+      "expectations": 397,
+      "files": 9
+    },
+    "unlockFinalTypecheck": {
+      "exitCode": 0
+    },
+    "unlockFinalAgentBuild": {
+      "exitCode": 0
+    },
+    "unlockWholeWorkspace": {
+      "passed": false,
+      "checks": [
+        {
+          "command": "pnpm typecheck",
+          "exitCode": 0
+        },
+        {
+          "command": "pnpm test",
+          "exitCode": 1
+        },
+        {
+          "command": "pnpm build",
+          "exitCode": 0
+        },
+        {
+          "command": "pnpm aiko:build",
+          "exitCode": 0
+        }
+      ],
+      "nativeTests": {
+        "pass": 510,
+        "skip": 5,
+        "fail": 2,
+        "expectations": 4943
+      },
+      "vitest": {
+        "pass": 101,
+        "skip": 38
+      },
+      "unrelatedFailures": [
+        "runtime.test.ts:430 expects no reason field on unknown Telegram delivery; actual reason is transport",
+        "production.test.ts:124 expects empty unavailable reply; actual is a safe fallback message"
+      ],
+      "notes": "Concurrent unrelated delivery/reply code preserved. Full gate preceded final bounded browser view and replay assertion refinements; focused tests, typecheck and agent build rerun afterward. Browser-runtime test phase was not reached after the native failures."
+    },
+    "package": {
+      "publicFiles": 60,
+      "includes": [
+        "dist/graph.js",
+        "dist/graph.d.ts",
+        "docs/graph.md"
+      ],
+      "noStoreCacheOrSecretPaths": true
+    },
+    "browser": {
+      "status": "blocked",
+      "reason": "Prior Chrome remote-debugging permission remains unconfirmed; no retry this follow-up",
+      "visualKeyboardResponsiveVerified": false
+    },
+    "priorIterationsRetained": [
+      "/tmp/entity-browser-graph-verify-v1",
+      "/tmp/entity-browser-graph-verify-v2.log",
+      "/tmp/unlock-browser-graph-focused-v1.log",
+      "/tmp/unlock-browser-graph-focused-v2.log"
+    ],
+    "reviewFixes": [
+      "native receipt keys and digest-prefix validation caught by integration tests",
+      "request IDs bind trace thread and source digest, not just req-0001",
+      "bounded graph outputs remove dangling edges",
+      "stale graph cache clears on failed refresh, lock and account switch",
+      "historical index receipts explicitly do not certify current pointer availability"
+    ]
+  },
+  "sources": {
+    "entityLearn": {
+      "lib/graph.ts": "00a6c68c2c5def2b0ffdeacc82be22e5d9ea94d0dba128c9e490cc977ca2d422",
+      "lib/index.ts": "c0aade57a40f5436c6b97c44c1f4199794494e4e59f8054e059d1aec8f1b2ace",
+      "lib/cloudflare.ts": "74834e572d0b3fa656ce7fe43191b1aef202506802b547c89ed9d055d613382d",
+      "tests/graph.test.ts": "0fa8ff99e810c7c028ba11d1531e51401dec76a5ba7ee4bcd19c885379a7ad7f",
+      "docs/graph.md": "de76191749acefe7b01d78ba14c5970544d457295ebaa54dc4dfe3d8ffef4edf",
+      "docs/knowledge.md": "18e52aec2d3bb90decd2deba6c5b8fe29f454dee1a2fa42c0e72f0ce12ab5da2",
+      "docs/verification.md": "7522a598c19680af298b6ea16f1fcc76f52266877d71e0b88bc791d22e6912f7",
+      "README.md": "a1bec52dff293eef4377dfe1be7d6e2381e89e0391519998dd6269066dfd3104"
+    },
+    "unlock": {
+      "apps/agent/src/browser-driver.ts": "4d1f0a5db45bfc922684e00b4749a838a0312146159a8b5305a0e7ad1c335cb4",
+      "apps/agent/src/request-memory.ts": "f88afd1a7787bd2b8c4c5dceb9060ba8ce7bd8a1d7c88f4eb0cfadb5d3ed9c81",
+      "apps/agent/src/request-memory-events.ts": "ab4dcd862641b9e5fe06106ea9583a93501dce2edd7c2125488e957b8e91dd02",
+      "apps/agent/src/browser-memory-graph.ts": "b4248ec754479e2e563a3d6d10088719c54d67917f70049b0d6bc043ff0da948",
+      "apps/agent/src/control-api.ts": "66513cebcad43a631baf845cf61ef3f20ed798aa33b0d429d843eefca005c5d8",
+      "apps/agent/src/control.ts": "1eb542bf1f5f744f9d8037b4a3122a0f569543f9ec353c3c4aa00368905e520d",
+      "apps/agent/src/control-graph.ts": "90a34bd22aa13662a91ac0eb7717b9a0e1a469572d7193bda031d227d31159fe",
+      "apps/agent/src/server.ts": "d2122f6e3446a8351fd332d45d78adc0e4c63d78497e066b65aa82b92e62f711",
+      "apps/agent/src/cloudflare.ts": "3e6db0f3d1c405aad4505e02d8a73e46e791b5911665ced4c842b94fd3a49ca2",
+      "apps/agent/test/control-graph.test.ts": "9ae6bbe80c7e7975b738ff236540d09f3119141dad51c51086ab5a23d595a68b",
+      "apps/agent/test/request-memory.test.ts": "cfd80c65f7ac0b558ba46e2dd0dbecc10801f94b5f8bea34b5411e870b9c0833",
+      "docs/aiko-memory-graph.md": "d5ad1057b9fdbed9f75ed11a89b66ea3ce33853640a305606d38bbda691ab34d",
+      "docs/aiko-knowledge.md": "349ecaccc229bb1ae338884d78bd5648c6cb42f7473e280b6b9597ba341e27b3",
+      "docs/request-memory-and-workflows.md": "4dad9ac27d392d0f0f54855d282615e64196ee72c27815d3ccd72c0af9b98c04",
+      "apps/agent/README.md": "b6f4e8097ac7b1eed33dd20254fb25394b2c16e47a279dcc8b9c22f174f9b5cc"
+    },
+    "note": "File hashes describe current worktrees, including preserved concurrent work; they do not attribute entire changed files to this follow-up."
+  },
+  "copiesMatch": true,
+  "artifacts": [
+    {
+      "path": "/tmp/entity-browser-graph-verify-v3/result.json",
+      "sha256": "d5a3387aecd1378b914e3040f855c4d12febdbb44fb4e6af749583f2e7b74c7b"
+    },
+    {
+      "path": "/tmp/entity-browser-graph-verify-v3/manifest.json",
+      "sha256": "2d26d7a99ff40bcda021a8b07a05c807ea44fd0d6c8beb626005dde2bb296160"
+    },
+    {
+      "path": "/tmp/unlock-browser-graph-final-focused.log",
+      "sha256": "037820b25a8225292effbf96c56286380c1fb5850df67fe5c83467f2eaf908bd"
+    },
+    {
+      "path": "/tmp/unlock-browser-graph-final-typecheck.log",
+      "sha256": "9122ec3374f3801f56f995811b08acb118b958f766b2c2ddd5a4b46a16e6c5f2"
+    },
+    {
+      "path": "/tmp/unlock-browser-graph-final-build.log",
+      "sha256": "2d1540fb54edb8effc986b04c492cc0942af44861341767074ba244bf04bdd17"
+    },
+    {
+      "path": "/tmp/unlock-browser-graph-full-v1/result.json",
+      "sha256": "7a0182d176baec76bd6b64dcf9c5067b0023311063fb0369feda6c9ea36adb2b"
+    },
+    {
+      "path": "/tmp/unlock-browser-graph-full-v1/manifest.json",
+      "sha256": "bf834d980e8558062759b5455469e4fdd3391dc58bc117beef61fc7a1bb47528"
+    },
+    {
+      "path": "/tmp/entity-browser-graph-pack.json",
+      "sha256": "e246e86f2483e60b569cefd651b8f2e9ce29b9fe065ccce2fcf13b50585ca8f7"
+    }
+  ],
+  "execution": {
+    "paidModelCalls": 0,
+    "personalMemoryUploads": 0,
+    "personalStoresImported": 0,
+    "liveBrowserSessionsStarted": 0,
+    "deployed": false,
+    "liveServiceRestarted": false,
+    "committed": false,
+    "cloudEmbeddingsEnabled": false
+  },
+  "limitations": [
+    "Browser graph is a bounded projection of native recorded outcomes, not an inspection of current VM pointer availability",
+    "Independent lane snapshots are not a global transaction",
+    "Related edges and quote presence do not prove semantic truth or confer authority",
+    "Existing local response embeddings remain distinct from optional cloud knowledge embeddings",
+    "Live browser-provider integration and actual answer-quality improvement remain unmeasured",
+    "No retroactive changes to historical benchmark results or measured protocols"
+  ]
+}

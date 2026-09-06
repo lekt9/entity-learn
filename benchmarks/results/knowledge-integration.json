@@ -1,0 +1,163 @@
+{
+  "schema": "entity-memory/knowledge-integration/v1",
+  "recordedAt": "2026-09-06T12:04:38.877279+00:00",
+  "implemented": [
+    "quoted-compiled-pages",
+    "explicit-stated-inferred-claims",
+    "native-history-cas-suppression",
+    "bounded-keyset-scan",
+    "scoped-disposable-observation-vectors",
+    "bounded-bm25-cosine-fusion",
+    "explicit-openrouter-capability",
+    "inert-html-view",
+    "unlock-native-tools-sdk-owner-grants",
+    "durable-host-embedding-allowance",
+    "transitive-private-example-consent"
+  ],
+  "upstreamPatterns": {
+    "repository": "steefpls/memory-index",
+    "revision": "ff8d331d52400e494e869e0e51b204457c5acd3a",
+    "implementationCopied": false,
+    "upstreamCodeExecuted": false,
+    "licenseDeclarationFound": false
+  },
+  "model": {
+    "id": "google/gemini-embedding-2",
+    "defaultDimensions": 3072,
+    "dimensionsSource": "Google public documentation",
+    "publicTextUsdPerMillion": 0.2,
+    "liveProviderVerified": false,
+    "purposeFormat": "gemini-asymmetric-search/v1"
+  },
+  "verification": {
+    "library": {
+      "passed": true,
+      "tests": 89,
+      "expectations": 582,
+      "files": 8,
+      "artifact": "/tmp/entity-knowledge-releaseverify/result.json",
+      "sha256": "ae7f16ab1b21f730776d34ea72bc2aa02d7ed4677ff2fe1cf525dd4f00dc5d1f"
+    },
+    "unlockFocused": {
+      "passed": true,
+      "tests": 33,
+      "expectations": 238,
+      "files": 5,
+      "artifact": "/tmp/unlock-knowledge-focused.log",
+      "sha256": "c201764adf5fa8a40c24e0d5a81a580fe944123fb1703283e10420c40d727ac6"
+    },
+    "unlockFullEarlier": {
+      "passed": true,
+      "artifact": "/tmp/unlock-knowledge-fullverify/result.json"
+    },
+    "unlockFullLatest": {
+      "passed": false,
+      "checks": [
+        {
+          "command": "pnpm typecheck",
+          "exitCode": 2
+        },
+        {
+          "command": "pnpm test",
+          "exitCode": 1
+        },
+        {
+          "command": "pnpm build",
+          "exitCode": 0
+        },
+        {
+          "command": "pnpm aiko:build",
+          "exitCode": 0
+        }
+      ],
+      "vitest": {
+        "passed": 101,
+        "skipped": 38
+      },
+      "native": {
+        "passed": 475,
+        "skipped": 5,
+        "failed": 6
+      },
+      "failures": "Concurrent channel-response test imports tardie/inference/model; runtime/browser tests still expect the prior tool counts/last-receipt shapes. Unrelated work preserved. Browser-runtime test phase was not reached after native suite failure.",
+      "artifact": "/tmp/unlock-knowledge-finalverify/result.json",
+      "sha256": "fdeda2938d29eb9112470416851980a12c44cbb2f612562820b17bda6aca15f6"
+    },
+    "htmlBrowser": {
+      "verified": false,
+      "blockedBy": "Chrome remote-debugging permission; no retry without confirmation"
+    },
+    "package": {
+      "dryRunFiles": 57,
+      "privateCacheOrStoreFiles": 0
+    },
+    "libraryCopiesMatch": true
+  },
+  "sourceHashes": {
+    "entity-learn": {
+      "lib/journal.ts": "9c9a0e04a40d7563f8592c529d0b2c9aeadd3f96187d9fa8738dbacbf3d2a43b",
+      "lib/memory-core.ts": "67a7a16e12e91a7cdf4b0a10854fa286c8503f7c4a3a9e801217c263335d39cf",
+      "lib/index.ts": "522146589b081615c47a66280c4a565fcbe562aa4b263dc6d71423440e908cf5",
+      "lib/cloudflare.ts": "1e380ea5e068e7b0a9f20695099fa983bb098bb316d236d7e48b2808e5357f5c",
+      "lib/semantic.ts": "404a7c92ca22993c1e93d013855489a472973a25bada25d45fd00f5d1f37d301",
+      "lib/knowledge.ts": "0fcd7de9fffffac738dc0893e8863462e438d188026a712b25d8fbe93c610435",
+      "lib/knowledge-html.ts": "ede84fae4c21f9d5a679a704039f0a22f45f19c845c26b0c129985da6b30e998",
+      "lib/embeddings.ts": "d3ad533150bfeb43d409e96a9248b928fb83f0eb3b1c330d9cf1dde4400084ce",
+      "tests/knowledge-semantic.test.ts": "14651479f432c01444a90e7c9ee318133ffd37c72c6fe10554330e8a997b405c",
+      "tests/cloudflare.test.ts": "10489df6acc01b89cb2f05283c8e1508e31933fc86cdc51b8af090f25b89e7de",
+      "examples/knowledge.ts": "f25bbaf8d0b5977fa7846f83e84b08667e6755ba3748d0ee6ced4bfb99d3b82e",
+      "docs/knowledge.md": "0809fff7efa96545dce4dbaa216aa2d94e00cd46d0b315d114dfbd7d8a4f4d57"
+    },
+    "unlock": {
+      "apps/agent/src/memory.ts": "ac76945945ef89f2090dd85ddbdb578c8e985c31c058bc54ddad431beda2b4dc",
+      "apps/agent/src/wiki-memory.ts": "6865474f5c7fddc147622c4afa3b79aa1da436ee234192675a8205c33dfdd030",
+      "apps/agent/src/embedding-budget.ts": "1dd496f15c7ffe3c1d2d34688c0932adb05422b9ac3b7b55663af68bce9f82d4",
+      "apps/agent/src/config.ts": "26c8a5a3dd7f6f4aabb74d8ae6ce267cde975bcfab8edaa7e4162a78acf17fc2",
+      "apps/agent/src/server.ts": "570a11231b06e04f9f3c8bb01364521e72959a9ad4d7741ff10acc1de0bf01d2",
+      "apps/agent/src/actor.ts": "f61e4b1199c9e7a9650c8b61500bd8bef930914214ed8a133c0c6fd00c56dcbc",
+      "apps/agent/src/plane.ts": "a3c7a8b05b6e8d4d19951ab49d7e72ee19d44f5541cf91a3a03350062cc0363d",
+      "packages/sdk/src/aiko.ts": "13cf2de1a67d1451764f8d19d1101e3b14eb7e525bae57c81c2771e9b4058671",
+      "apps/agent/test/knowledge-integration.test.ts": "946030af314091f88b122247488d44021f441c0840598499a2b58524c27ff700",
+      "apps/agent/test/memory-portability.test.ts": "f3b082353d561808bd649549213bab17e5226203124191018bb68548429fc193"
+    }
+  },
+  "publicResearchManifests": [
+    {
+      "run": "discovery",
+      "sha256": "7c1ef6445334905c86939e36271ef1d3da4e69a66422c83ab076f2fc1337a29b"
+    },
+    {
+      "run": "provider-docs",
+      "sha256": "62c0884b46226e794873bd7a8a4d27637c60eb2226042471bfbf1663c161191d"
+    },
+    {
+      "run": "catalog",
+      "sha256": "58d19edd0cd808d870c97db5aff23aafa69644d936fb9ce922a047fe2ad3e192"
+    },
+    {
+      "run": "endpoints",
+      "sha256": "46259b07578b765be90bba2e16ff6f825c3dcb2ef809d7c8e6e441c51d24cac9"
+    },
+    {
+      "run": "google",
+      "sha256": "4106be4df813f3001fbe5e65022bd326b67a5ae03bb50a388e1b2f59a16a80a8"
+    }
+  ],
+  "safety": {
+    "paidModelCalls": 0,
+    "personalMemoryUploads": 0,
+    "liveServicesRestarted": false,
+    "deployed": false,
+    "committed": false,
+    "cloudEnabled": false,
+    "requestPointerEmbeddingPathChanged": false
+  },
+  "limitations": [
+    "Offline fixtures are not improved agent answer accuracy.",
+    "OpenRouter live compatibility and thresholds remain unverified.",
+    "Quotation presence is not entailment or truth.",
+    "No arbitrary executable generative UI/editor runtime.",
+    "No whole-workspace green claim after concurrent unrelated changes.",
+    "Earlier unfavorable benchmarks and unknown-charge reservations are unchanged."
+  ]
+}

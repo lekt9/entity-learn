@@ -1,0 +1,25 @@
+{
+  "maxUsd": 5,
+  "reader": {
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-2024-08-06",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "promptUsdPerMillion": 2.5,
+    "completionUsdPerMillion": 10,
+    "maxInputTokens": 131072,
+    "maxOutputTokens": 2048,
+    "maxCallsPerTurn": 10,
+    "temperature": 0
+  },
+  "judge": {
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-2024-08-06",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "promptUsdPerMillion": 2.5,
+    "completionUsdPerMillion": 10,
+    "maxInputTokens": 32768,
+    "maxOutputTokens": 10,
+    "maxCallsPerTurn": 1,
+    "temperature": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "maxUsd": 5,
+  "judgeProfile": "custom",
+  "requestTimeoutMs": 300000,
+  "reader": {
+    "baseUrl": "https://gateway.codegraff.com/v1",
+    "model": "glm-5.3-flash",
+    "apiKeyEnv": "CODEGRAFF_API_KEY",
+    "promptUsdPerMillion": 0.075,
+    "completionUsdPerMillion": 0.25,
+    "maxInputTokens": 131072,
+    "maxOutputTokens": 8192,
+    "maxCallsPerTurn": 10,
+    "temperature": 0
+  },
+  "judge": {
+    "baseUrl": "https://gateway.codegraff.com/v1",
+    "model": "glm-5.3-flash",
+    "apiKeyEnv": "CODEGRAFF_API_KEY",
+    "promptUsdPerMillion": 0.075,
+    "completionUsdPerMillion": 0.25,
+    "maxInputTokens": 32768,
+    "maxOutputTokens": 8192,
+    "maxCallsPerTurn": 1,
+    "temperature": 0
+  }
+}

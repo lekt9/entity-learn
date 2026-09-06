@@ -1,0 +1,518 @@
+{
+  "schema": "entity-memory/live-repair-summary/v1",
+  "complete": true,
+  "finishedAt": "2026-09-06T08:38:59.856794+00:00",
+  "model": "glm-5.3-flash",
+  "provider": "Codegraff / OpenAI-compatible",
+  "priorSummary": "benchmarks/results/agent-codegraff-smoke.json",
+  "repairPlan": "benchmarks/results/agent-codegraff-repair-plan.json",
+  "repairPlanSha256": "bbd61371fcd6207ca06c0df9c704d96b97416f3f55450271d70996127f423a53",
+  "batch": "benchmarks/runs/agent-codegraff-repair-v3",
+  "workspaceOrigin": {
+    "coreSnapshot": "benchmarks/runs/agent-codegraff-smoke-v2/longmemeval/source-snapshot",
+    "oldPlanSha256": "4d182bd2c0005d151007565326b3c421530bb707bc26fc64993fa2fc1323d9dc",
+    "reason": "Keep the unrelated in-progress storage/Cloudflare refactor out of the benchmark comparison.",
+    "oldCoreSha256": {
+      "lib/memory.ts": "0a6b86fe66f60cae188f5eea69418cc224bdcc1ad9eae217f576877b970b38c0",
+      "lib/journal.ts": "7ed813d56e4e086457668f042aa507d5f81e609fb43f3d3ddc8c703cfe66d1a1",
+      "lib/codec.ts": "ae78c6cdb995871c8fe01b83723e320d1892d8d4829cd0f8b3cf107989ad5512",
+      "lib/cli.ts": "c5cecf39c81c8caf2d19570cc686084bd0c203bc3e7aa152c4f787de987f257c",
+      "lib/imports.ts": "8e93b24c2f7804032aac0257e39ad6b994bd97ab9ffab4a08661983f9297c299",
+      "lib/tardigrade-logs.ts": "30746c03cb4c7c651e396b48e369295814152c968542461d7bc5bee605510d2e",
+      "lib/tardigrade.ts": "2715e5f09363a9ea66632e26dfa1e3add69db22373ec9b66fd371c78494594d2",
+      "lib/sources.ts": "a3d2416fe263c65cb03d682366256d7dfafe87062680a73af49c2683edf5b3cf",
+      "lib/bootstrap.ts": "6fe971f774773818692b92533eaf7e00a990a40a94063419b07a035d052a6668",
+      "lib/index.ts": "ff8317bef236a18251809999427b62f7bbb29fa1913847eb54eee6dd22fa9ebf",
+      "lib/types.ts": "fa528188c5ace2cfbd144f12e4c7b5cd416bc9040240ef9a8fb20209e12417c9",
+      "lib/entity-learn.ts": "6ffa61ca88e6989c9815d0c35f53385a4e8391f5dcb924e6f35f8379f9d588a9",
+      "lib/recall.ts": "f3eaa312657f0ca42fce1a41c5fc009e18d550d5d1b5b85ff40c180d73616f37"
+    },
+    "candidateSourceSha256": {
+      "benchmarks/agent/grading.ts": "ec9485e7ca82c876e2fee7d4d8e3499cedbf18e74a23b5b4e0d1824e760d1a57",
+      "benchmarks/agent/config.codegraff.example.json": "ee97adee7ac5d43c9627d9daf9ff58609bb52057f7a27eafb359fd95c3f02f80",
+      "benchmarks/agent/test_datasets.py": "03fb2c9762ac12867a8fc2be39e0a6632aa886407aaf7dd20ce74c680b06abc9",
+      "benchmarks/agent/run.ts": "68baeca141a6263c7b5ba8ff0f7c72c170e446670c2c2566474e7183bf2807d8",
+      "benchmarks/agent/model.ts": "2f10c7217679366b50bbe7a3b9fe6c27f4ec24986217f7f45a123f96d0b5efa1",
+      "benchmarks/agent/verify.cell.yaml": "6853dc294c703b06e0780bcc33adbb7e85302cefcf17df20459e9bc366603f5e",
+      "benchmarks/agent/loop.ts": "936ebd9050391e258520509c139fb167f0de6c78027542fdb0e373ca37bbff38",
+      "benchmarks/agent/stream.ts": "40b89809627a52e58e9d2fd7b79111020674b1fcbd2267febd1a321a5cbc9047",
+      "benchmarks/agent/config.example.json": "bceb2832e16ae1d429390e69a9ae768b6d935c27bc687b852abc23bac0772baa",
+      "benchmarks/agent/live.cell.yaml": "b10cdd889c7afe885263b4621f3a136b27622982a9563e40bf9ca88f10aa5456",
+      "benchmarks/agent/sandbox.ts": "1ed3c5231f491957e8e5994d396fe7f1c731da61e50eb61f1c8e4cc41ebd0266",
+      "benchmarks/agent/datasets.py": "3f0946b5bd72f314403ed213509cf9b63766798a1ed2d574c043c2b0455e0405",
+      "benchmarks/agent/NOTICE.md": "78ef24f3ddad597baef8d181ec6e00de767473f85d282917adfa4c5a64ebc857"
+    }
+  },
+  "nativeExitCodes": [
+    0,
+    0
+  ],
+  "accounting": {
+    "authorizedTotalUsd": 5,
+    "newAllocationUsd": 4.8,
+    "priorAccountedUsd": 0.09263902500000001,
+    "newAccountedUsd": 0.20975942500000005,
+    "combinedAccountedUsd": 0.30239845000000004,
+    "knownUsageUsd": 0.26676325,
+    "uncertainReservationUsd": 0.0356352,
+    "combinedPhysicalRequests": 425,
+    "newPhysicalRequests": 341,
+    "unknownUsageRequests": 3,
+    "reportedInputTokens": 2245340,
+    "reportedOutputTokens": 393451,
+    "note": "Token-rate accounting plus retained reservations, not a reconciled provider invoice. Unknown requests excluded from reported token sums."
+  },
+  "runs": [
+    {
+      "dataset": "personamem-v2-text-32k",
+      "run": "benchmarks/runs/agent-codegraff-repair-v3/personamem",
+      "complete": true,
+      "inputSha256": "ec1d36ecfb8b3e0f6ebbc296057da78aa8ee66f433dfc03e534bef2bef39c796",
+      "planSha256": "c5efb1683e1d0b109a0835accd8f45a75eec7637fc6d17a867755b630c452f41",
+      "reportSha256": "ebd6b226a2b8052e44b43e11e2282065e0f1f9369f01b6836fddf9a0a4c3e23c",
+      "sourceSnapshotFiles": 23,
+      "grading": {
+        "method": "deterministic-mcq",
+        "model": null
+      },
+      "ingestionProfile": "bounded-batch-v2",
+      "requestBounds": {
+        "firstChunkMs": 30000,
+        "idleMs": 30000,
+        "totalMs": 300000,
+        "maxResponseBytes": 33554432
+      },
+      "selectedChunks": 20,
+      "completedChunks": 20,
+      "overall": {
+        "memory": {
+          "selected": 1,
+          "answered": 1,
+          "graded": 1,
+          "correct": 0,
+          "accuracyOverGraded": 0,
+          "conservativeCorrectOverSelected": 0,
+          "invalidFormats": 1
+        },
+        "memory-only": {
+          "selected": 1,
+          "answered": 1,
+          "graded": 1,
+          "correct": 0,
+          "accuracyOverGraded": 0,
+          "conservativeCorrectOverSelected": 0,
+          "invalidFormats": 0
+        },
+        "no-memory": {
+          "selected": 1,
+          "answered": 1,
+          "graded": 1,
+          "correct": 0,
+          "accuracyOverGraded": 0,
+          "conservativeCorrectOverSelected": 0,
+          "invalidFormats": 0
+        }
+      },
+      "attemptTiming": {
+        "caseWall": {
+          "n": 1,
+          "totalMs": 3321400.135965,
+          "p50Ms": 3321400.135965,
+          "p95Ms": 3321400.135965
+        },
+        "ingestion": {
+          "n": 20,
+          "totalMs": 3007537.4041319997,
+          "p50Ms": 146540.88725999987,
+          "p95Ms": 252791.146618
+        },
+        "answers": {
+          "memory": {
+            "n": 1,
+            "totalMs": 128594.35553900013,
+            "p50Ms": 128594.35553900013,
+            "p95Ms": 128594.35553900013
+          },
+          "memory-only": {
+            "n": 1,
+            "totalMs": 149869.86575700017,
+            "p50Ms": 149869.86575700017,
+            "p95Ms": 149869.86575700017
+          },
+          "no-memory": {
+            "n": 1,
+            "totalMs": 34850.287575999995,
+            "p50Ms": 34850.287575999995,
+            "p95Ms": 34850.287575999995
+          }
+        },
+        "judges": {
+          "n": 0,
+          "totalMs": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        }
+      },
+      "databaseBytes": 4812800,
+      "physicalRequests": 77,
+      "accountedUsd": 0.06589940000000001,
+      "unknownUsageRequests": 0,
+      "requestDiagnostics": {
+        "maxElapsedMs": 168362.07165500004,
+        "validRequestsLongerThan90Seconds": 11,
+        "sseDoneSeen": 77,
+        "malformedSseEvents": 0,
+        "reasoningChars": 432745,
+        "firstTelemetrySample": {
+          "at": "2026-09-06T06:02:35.411768+00:00",
+          "elapsedSeconds": 0.0010448289685882628,
+          "load": [
+            4.03662109375,
+            4.2158203125,
+            3.97119140625
+          ],
+          "MemAvailable": 9500270592,
+          "SwapFree": 7325892608
+        },
+        "lastTelemetrySample": {
+          "at": "2026-09-06T06:57:55.624355+00:00",
+          "elapsedSeconds": 3320.213639210968,
+          "load": [
+            4.48291015625,
+            4.81005859375,
+            4.544921875
+          ],
+          "MemAvailable": 13105930240,
+          "SwapFree": 3588059136
+        }
+      },
+      "memoryOperations": {
+        "packageReturns": {
+          "memory.refresh": 20,
+          "memory.recall": 114,
+          "memory.remember": 69,
+          "memory.forget": 3,
+          "memory.history": 4,
+          "memory.get": 2
+        },
+        "ingestionCodeErrors": 0,
+        "answerCodeErrors": 1,
+        "acceptedWrites": 68,
+        "acceptedCorrections": 8,
+        "archivedReceipts": 20,
+        "nonemptyRecallCalls": 97,
+        "recallCallsWithEarlierThreadNotes": 97,
+        "rejectedReturns": {
+          "memory.remember:head_conflict": 1
+        },
+        "codeErrors": {
+          "expecting '}'": 1
+        }
+      },
+      "stores": {
+        "memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "eb5e18440db62e6cfe3d3fd04f1f1f6e9fccef67ea425bfd44f0a517317ceb4b",
+          "mainFileBytes": 1028096,
+          "counts": {
+            "observations": 88,
+            "heads": 80,
+            "artifacts": 88,
+            "sources": 20,
+            "journal": 131
+          }
+        },
+        "question-memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "4bb5f0052066af278c1c608abc5b031c38ad5456e9745679d771615d385a3c29",
+          "mainFileBytes": 638976,
+          "counts": {
+            "observations": 88,
+            "heads": 80,
+            "artifacts": 88,
+            "sources": 20,
+            "journal": 131
+          }
+        },
+        "memory-only.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "ecb9d422ff27408f003ac0ec38216ff744390146fc0836d31a5f422b0dcec49f",
+          "mainFileBytes": 421888,
+          "counts": {}
+        },
+        "ingestion.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "c2f666b9437526ec3c0b7a27475855698e3cebe4099e6be5451efea812f929d1",
+          "mainFileBytes": 1994752,
+          "counts": {}
+        },
+        "no-memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "e3b1fd91aac3df1f86e7d664e055989a5fb07bfb8e8ddaf8250013ab72997bb3",
+          "mainFileBytes": 24576,
+          "counts": {}
+        },
+        "question-memory-only.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "4bb5f0052066af278c1c608abc5b031c38ad5456e9745679d771615d385a3c29",
+          "mainFileBytes": 638976,
+          "counts": {
+            "observations": 88,
+            "heads": 80,
+            "artifacts": 88,
+            "sources": 20,
+            "journal": 131
+          }
+        }
+      }
+    },
+    {
+      "dataset": "longmemeval-s",
+      "run": "benchmarks/runs/agent-codegraff-repair-v3/longmemeval",
+      "complete": true,
+      "inputSha256": "6c183672b04b8c59320c841364dbb9d771d26a180e309396f1d7288a3b488746",
+      "planSha256": "38429f768ae2ccc1e4fe4f5639fd0172c7c82852b4910f8e8ba04a42e35890fd",
+      "reportSha256": "4017085b83233758595a75903be63c10b0e8fae429c553339b35bdd19e93b577",
+      "sourceSnapshotFiles": 23,
+      "grading": {
+        "method": "longmemeval-rubric",
+        "profile": "custom",
+        "model": "glm-5.3-flash",
+        "maxOutputTokens": 8192,
+        "referenceSettings": false
+      },
+      "ingestionProfile": "bounded-batch-v2",
+      "requestBounds": {
+        "firstChunkMs": 30000,
+        "idleMs": 30000,
+        "totalMs": 300000,
+        "maxResponseBytes": 33554432
+      },
+      "selectedChunks": 81,
+      "completedChunks": 81,
+      "overall": {
+        "memory": {
+          "selected": 1,
+          "answered": 1,
+          "graded": 1,
+          "correct": 0,
+          "accuracyOverGraded": 0,
+          "conservativeCorrectOverSelected": 0,
+          "invalidFormats": 0
+        },
+        "memory-only": {
+          "selected": 1,
+          "answered": 1,
+          "graded": 1,
+          "correct": 0,
+          "accuracyOverGraded": 0,
+          "conservativeCorrectOverSelected": 0,
+          "invalidFormats": 0
+        },
+        "no-memory": {
+          "selected": 1,
+          "answered": 1,
+          "graded": 1,
+          "correct": 1,
+          "accuracyOverGraded": 1,
+          "conservativeCorrectOverSelected": 1,
+          "invalidFormats": 0
+        }
+      },
+      "attemptTiming": {
+        "caseWall": {
+          "n": 1,
+          "totalMs": 6058451.005756,
+          "p50Ms": 6058451.005756,
+          "p95Ms": 6058451.005756
+        },
+        "ingestion": {
+          "n": 81,
+          "totalMs": 5891095.272929999,
+          "p50Ms": 68907.15020000003,
+          "p95Ms": 116528.70435900008
+        },
+        "answers": {
+          "memory": {
+            "n": 1,
+            "totalMs": 111672.57939600013,
+            "p50Ms": 111672.57939600013,
+            "p95Ms": 111672.57939600013
+          },
+          "memory-only": {
+            "n": 1,
+            "totalMs": 30188.088515000418,
+            "p50Ms": 30188.088515000418,
+            "p95Ms": 30188.088515000418
+          },
+          "no-memory": {
+            "n": 1,
+            "totalMs": 9533.275426,
+            "p50Ms": 9533.275426,
+            "p95Ms": 9533.275426
+          }
+        },
+        "judges": {
+          "n": 3,
+          "totalMs": 12624.641424000001,
+          "p50Ms": 3947.7593090003356,
+          "p95Ms": 6470.374955999665
+        }
+      },
+      "databaseBytes": 11911168,
+      "physicalRequests": 264,
+      "accountedUsd": 0.14386002500000003,
+      "unknownUsageRequests": 0,
+      "requestDiagnostics": {
+        "maxElapsedMs": 92212.09189199936,
+        "validRequestsLongerThan90Seconds": 1,
+        "sseDoneSeen": 264,
+        "malformedSseEvents": 0,
+        "reasoningChars": 574440,
+        "firstTelemetrySample": {
+          "at": "2026-09-06T06:58:00.628043+00:00",
+          "elapsedSeconds": 0.0016506359679624438,
+          "load": [
+            4.44384765625,
+            4.79638671875,
+            4.5419921875
+          ],
+          "MemAvailable": 13242150912,
+          "SwapFree": 4737716224
+        },
+        "lastTelemetrySample": {
+          "at": "2026-09-06T08:38:54.853038+00:00",
+          "elapsedSeconds": 6054.226649250952,
+          "load": [
+            4.98486328125,
+            5.6552734375,
+            6.6064453125
+          ],
+          "MemAvailable": 13598154752,
+          "SwapFree": 139264
+        }
+      },
+      "memoryOperations": {
+        "packageReturns": {
+          "memory.refresh": 85,
+          "memory.recall": 245,
+          "memory.remember": 145,
+          "memory.get": 10,
+          "memory.history": 3,
+          "memory.sources": 2
+        },
+        "ingestionCodeErrors": 2,
+        "answerCodeErrors": 0,
+        "acceptedWrites": 142,
+        "acceptedCorrections": 9,
+        "archivedReceipts": 85,
+        "nonemptyRecallCalls": 191,
+        "recallCallsWithEarlierThreadNotes": 191,
+        "rejectedReturns": {
+          "memory.remember:invalid_input": 2,
+          "memory.remember:head_conflict": 1,
+          "memory.sources:schema_or_dispatch": 1
+        },
+        "codeErrors": {
+          "Sandbox deadline exceeded": 2
+        }
+      },
+      "stores": {
+        "memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "44c6aea40801f216a0edf155b8be0bb134a617faf3715411601d8564ffb79bff",
+          "mainFileBytes": 2093056,
+          "counts": {
+            "observations": 224,
+            "heads": 212,
+            "artifacts": 221,
+            "sources": 81,
+            "journal": 386
+          }
+        },
+        "question-memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "1425161712a156ac281f21f8c01b4c553c7ca398e039c32e9745148e3b645da4",
+          "mainFileBytes": 1785856,
+          "counts": {
+            "observations": 227,
+            "heads": 212,
+            "artifacts": 221,
+            "sources": 81,
+            "journal": 389
+          }
+        },
+        "memory-only.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "82794ba99a304fba4ab830a5fd9cc6ee2269d74021fbdab4bfebd57b9830df54",
+          "mainFileBytes": 118784,
+          "counts": {}
+        },
+        "judge-memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "cd32c8e6b26cdc894fc1ca8d980a249625e0cc269d8a86fc02063662e4a896ee",
+          "mainFileBytes": 24576,
+          "counts": {}
+        },
+        "judge-memory-only.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "0e3274efb497983db0a827f7d03c894bf86c6732f58cf1d1441c99ad3982e068",
+          "mainFileBytes": 24576,
+          "counts": {}
+        },
+        "ingestion.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "c6146b5358b322ee7acc405cfd971979afc6c2b306a323ec859e6e69372f3bbf",
+          "mainFileBytes": 6049792,
+          "counts": {}
+        },
+        "no-memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "efd66f888f73731484968d4078f0ae6fa5b36169150d67515e9171456ce97a1a",
+          "mainFileBytes": 20480,
+          "counts": {}
+        },
+        "question-memory-only.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "342c07c88e057ea85be304c56b640678464617c43f8af869c36f8fdffb3047f8",
+          "mainFileBytes": 1769472,
+          "counts": {
+            "observations": 224,
+            "heads": 212,
+            "artifacts": 221,
+            "sources": 81,
+            "journal": 386
+          }
+        },
+        "judge-no-memory.sqlite": {
+          "quickCheck": "ok",
+          "mainFileSha256": "212eb331578c493d32a66df338ab56a00a2395ed0b043e22cf2d873fac1518ce",
+          "mainFileBytes": 24576,
+          "counts": {}
+        }
+      }
+    }
+  ],
+  "verification": {
+    "offlineRootTests": 72,
+    "expectations": 453,
+    "testFiles": 7,
+    "liveCallsDuringVerification": 0,
+    "verificationManifest": "/tmp/entity-agent-repair-log-isolation-verification/manifest.json",
+    "frozenCoreAgentTestsBeforeLaunch": 17,
+    "credentialScanFiles": 239,
+    "credentialScanPassed": true,
+    "sourceHashesVerified": true
+  },
+  "limitations": [
+    "One pilot case per dataset; not population accuracy or statistical significance.",
+    "Runtime completion improved, not answer accuracy: both memory arms scored 0/1 on each dataset.",
+    "PersonaMem log-capable answer violated exact-letter format; its stated B choice was also wrong. No lenient rescoring.",
+    "LongMemEval selected case is abstention/multi-session; custom GLM judge is not the reference GPT-4o judge.",
+    "Cold-start ingestion cost is unamortized. Host telemetry retained; no dedicated idle-host performance claim.",
+    "Successful writes and integrity checks do not certify semantic truth of remembered facts.",
+    "Benchmarked core is the prior hash-verified snapshot, not the concurrent storage/Cloudflare refactor.",
+    "Archived tests are now excluded from normal test discovery and typechecking; a post-launch non-SSE regression does not change the measured runtime.",
+    "Post-run audit found the memory answer thread log shared memory.sqlite with the primary store. It added separate Tardigrade events/workspace tables after both answer checkpoints were cloned, not indexed observations. Reported primary databaseBytes include that log overhead. The working-tree fix uses thread-prefixed log files and has a regression test; it was not used in or paid-rerun after this measured attempt."
+  ]
+}

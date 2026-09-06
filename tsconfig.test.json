@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": true, "allowImportingTsExtensions": true, "types": ["node", "bun"] },
+  "include": ["lib/**/*.ts", "tests/**/*.ts", "examples/**/*.ts", "benchmarks/**/*.ts"],
+  "exclude": ["node_modules", "dist", "benchmarks/runs", "benchmarks/.cache"]
+}

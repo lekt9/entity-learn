@@ -1,0 +1,97 @@
+apiVersion: cell/v0
+kind: Cell
+metadata:
+  name: agent-memory-live
+  description: Invoke the native benchmark CLI once per approved job, accounting for prior attempts and retaining failures and host telemetry.
+spec:
+  membrane:
+    inputs:
+      config: { schema: object }
+    outputs:
+      result: { schema: object }
+    caps:
+      allow_write: ["out/**", "outputs/**", "/home/deck/work/entity-learn/benchmarks/runs/**"]
+      allow_net: ["gateway.codegraff.com"]
+      allow_spawn: true
+  run:
+    kind: python
+    code: |
+      def run(inputs, ctx):
+          import datetime, hashlib, json, os, pathlib, signal, subprocess, time
+          c = inputs['config']
+          if c.get('execute') is not True:
+              raise ValueError('Explicit execution authorization required')
+          root = pathlib.Path(c['root']).resolve(strict=True)
+          out = (root / c['out']).resolve(strict=True)
+          if (out / 'status.json').exists():
+              raise ValueError('Existing batch refused; no resume or retries')
+          prior = sum(json.loads((root / p).read_text())['accountedUsd'] for p in c['priorLedgers'])
+          jobs = []
+          for job in c['jobs']:
+              config = (root / job['config']).resolve(strict=True)
+              raw = config.read_bytes()
+              parsed = json.loads(raw)
+              if parsed['reader']['apiKeyEnv'] != 'CODEGRAFF_API_KEY':
+                  raise ValueError('Unexpected credential binding')
+              if (out / job['name']).exists():
+                  raise ValueError('Existing run refused')
+              jobs.append({**job, 'maxUsd': parsed['maxUsd'], 'configSha256': hashlib.sha256(raw).hexdigest()})
+          if prior + sum(j['maxUsd'] for j in jobs) > c['authorizedTotalUsd']:
+              raise ValueError('Prior attempts plus new allocations exceed total authorization')
+          env = {k: os.environ[k] for k in ['PATH', 'HOME', 'CODEGRAFF_API_KEY'] if k in os.environ}
+          if not env.get('CODEGRAFF_API_KEY'):
+              raise ValueError('Missing CODEGRAFF_API_KEY')
+          state = {'authorizedTotalUsd': c['authorizedTotalUsd'], 'priorAccountedUsd': prior, 'runs': []}
+          def save():
+              temp = out / 'status.json.tmp'
+              temp.write_text(json.dumps(state, indent=2) + '\n')
+              temp.replace(out / 'status.json')
+          accounted = prior
+          for job in jobs:
+              name = job['name']
+              if accounted + job['maxUsd'] > c['authorizedTotalUsd']:
+                  state['runs'].append({'name': name, 'notRun': True, 'reason': 'prior_usage_overrun'})
+                  save()
+                  continue
+              if hashlib.sha256((root / job['config']).read_bytes()).hexdigest() != job['configSha256']:
+                  raise ValueError('Configuration changed after admission')
+              command = ['bun', 'benchmarks/agent/run.ts', '--plan', str(root / job['plan']), '--config', str(root / job['config']),
+                         '--out', str(out / name), '--minutes', str(c['minutes']), '--execute']
+              started = time.monotonic()
+              entry = {**job, 'startedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'command': command}
+              state['runs'].append(entry)
+              save()
+              with (out / (name + '.log')).open('x') as log, (out / (name + '-telemetry.jsonl')).open('x') as telemetry:
+                  proc = subprocess.Popen(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                  entry['pid'] = proc.pid
+                  save()
+                  try:
+                      while proc.poll() is None:
+                          memory = {line.split(':')[0]: int(line.split()[1]) * 1024 for line in pathlib.Path('/proc/meminfo').read_text().splitlines() if line.startswith(('MemAvailable:', 'SwapFree:'))}
+                          telemetry.write(json.dumps({'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'elapsedSeconds': time.monotonic() - started, 'load': os.getloadavg(), **memory}) + '\n')
+                          telemetry.flush()
+                          if time.monotonic() - started > c['minutes'] * 60 + 10:
+                              entry['outerDeadline'] = True
+                              break
+                          time.sleep(5)
+                  finally:
+                      if proc.poll() is None:
+                          os.killpg(proc.pid, signal.SIGTERM)
+                          try: proc.wait(timeout=15)
+                          except subprocess.TimeoutExpired:
+                              os.killpg(proc.pid, signal.SIGKILL)
+                              proc.wait()
+              entry.update(exitCode=proc.returncode, elapsedSeconds=time.monotonic() - started)
+              report = out / name / 'report.json'
+              if report.exists(): entry['report'] = json.loads(report.read_text())
+              ledger = out / name / 'spend.json'
+              accounted += json.loads(ledger.read_text())['accountedUsd'] if ledger.exists() else job['maxUsd']
+              state['accountedUsdIncludingPrior'] = accounted
+              save()
+          state['finishedAt'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+          state['complete'] = all(r.get('exitCode') == 0 and r.get('report', {}).get('complete') for r in state['runs'])
+          save()
+          return {'result': state}
+  policy:
+    determinism: best_effort
+    retain: always

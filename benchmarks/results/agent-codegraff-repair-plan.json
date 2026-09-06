@@ -1,0 +1,33 @@
+{
+  "purpose": "Repair live benchmark completion without changing selected cases or memory retrieval algorithms",
+  "baseline": "agent-codegraff-smoke.json",
+  "model": "glm-5.3-flash",
+  "authorizedTotalUsdIncludingPrior": 5,
+  "priorAccountedUsd": 0.092639025,
+  "maximumNewBenchmarkAllocationUsd": 4.8,
+  "candidateLimit": 1,
+  "cases": [
+    "benchmarks/runs/agent-personamem-smoke-plan-v1",
+    "benchmarks/runs/agent-longmemeval-codegraff-smoke-plan-v1"
+  ],
+  "allowedChanges": [
+    "SSE terminal-event handling and content-free request telemetry",
+    "Explicit bounded per-request deadline configuration",
+    "Benchmark ingestion instructions and package return-shape documentation"
+  ],
+  "fixed": [
+    "GLM model alias, prices, output ceilings, grading rubrics and choice parser",
+    "Original source text, chronological chunks, selected cases and profile exclusion",
+    "Memory core from the hash-verified previous-run source snapshot",
+    "QuickJS capabilities, source grants, journal semantics and CAS guards"
+  ],
+  "candidateRequestTimeoutMs": 300000,
+  "candidateMinutesPerCase": 180,
+  "successCriteria": [
+    "All offline regressions pass, including unfinished-SSE, cancellation and budget boundaries",
+    "Both complete histories ingest and all three answer arms receive grades",
+    "No secret exposure, out-of-scope execution, omitted failures or unaccounted requests"
+  ],
+  "notSuccessCriteria": "Improved answer scores on these two pilot cases; no live held-out or population accuracy claim",
+  "stop": "One fresh attempt per case; preserve any failure, do not substitute cases or retry automatically"
+}
