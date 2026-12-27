@@ -1,13 +1,282 @@
 #!/usr/bin/env node
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __esm = (fn, res) => function __init() {
-  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
 };
 var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+  for (var name2 in all)
+    __defProp(target, name2, { get: all[name2], enumerable: true });
 };
+
+// lib/verification.ts
+var verification_exports = {};
+__export(verification_exports, {
+  MAX_PACKET_CHARS: () => MAX_PACKET_CHARS,
+  verify: () => verify
+});
+function requireInput(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function record(value, allowed) {
+  return !!value && typeof value === "object" && !Array.isArray(value) && (!allowed || Object.keys(value).every((key) => allowed.includes(key)));
+}
+function name(value) {
+  return typeof value === "string" && value.length <= 160 && value.length > 0 && value === value.trim();
+}
+function fields(values) {
+  requireInput(record(values) && Object.keys(values).length <= 24, "expected at most 24 fields");
+  for (const [key, value] of Object.entries(values)) {
+    const series = Array.isArray(value) && value.length <= 16 && value.every(name);
+    requireInput(
+      name(key) && (typeof value === "boolean" || Number.isSafeInteger(value) || name(value) || series),
+      "expected booleans, safe integers, nonempty strings or up to 16 step names"
+    );
+  }
+}
+function validate(data) {
+  requireInput(
+    record(data, ["scope", "contract", "batches", "probe"]) && name(data.scope) && name(data.contract),
+    "expected scope, contract, batches and an optional probe"
+  );
+  requireInput(Array.isArray(data.batches) && data.batches.length <= 32, "expected up to 32 batches");
+  const ids = /* @__PURE__ */ new Set();
+  let previous = -1;
+  for (const batch of data.batches) {
+    requireInput(record(batch, ["at", "producer", "cases"]) && typeof batch.at === "number" && Number.isSafeInteger(batch.at) && batch.at > previous, "batches must have strictly increasing nonnegative times");
+    previous = batch.at;
+    requireInput(name(batch.producer) && Array.isArray(batch.cases) && batch.cases.length > 0, "expected producer and cases");
+    for (const item of batch.cases) {
+      requireInput(record(item, ["id", "values", "receipt"]) && name(item.id) && record(item.receipt, ["id", "by", "ok"]), "expected a case id, values and receipt");
+      const { id, by, ok } = item.receipt;
+      requireInput(
+        name(id) && name(by) && by !== batch.producer && typeof ok === "boolean",
+        "expected an independent receipt with a boolean outcome"
+      );
+      for (const key of [item.id, id]) {
+        requireInput(!ids.has(key), "case and receipt ids must be unique");
+        ids.add(key);
+      }
+      requireInput(ids.size <= 256, "expected at most 128 cases");
+      fields(item.values);
+    }
+  }
+  if (data.probe !== void 0) {
+    requireInput(record(data.probe, ["scope", "contract", "values", "challenge"]) && name(data.probe.scope) && name(data.probe.contract), "expected an unlabelled, scoped probe");
+    fields(data.probe.values);
+    const { challenge, values } = data.probe;
+    requireInput(
+      challenge === void 0 || name(challenge) && Array.isArray(values[challenge]),
+      "challenge must name a sequence in the probe"
+    );
+  }
+}
+function test(clause, row) {
+  if ("field" in clause) {
+    const value = row[clause.field];
+    if (clause.op === "flag") return typeof value === "boolean" ? value === clause.value : void 0;
+    if (!Array.isArray(value)) return void 0;
+    if (clause.op === "contains") return value.includes(clause.step);
+    if (clause.op === "stable") return value.length < 2 ? void 0 : value.every((v) => v === value[0]);
+    const a = value.indexOf(clause.first), b = value.indexOf(clause.second);
+    if (a < 0 || b < 0) return false;
+    if (a !== value.lastIndexOf(clause.first) || b !== value.lastIndexOf(clause.second)) return void 0;
+    return a < b;
+  }
+  const left = row[clause.left], right = row[clause.right];
+  if (typeof left !== clause.type || typeof right !== clause.type) return void 0;
+  return left === right === (clause.op === "eq");
+}
+function* hypotheses(row, bad) {
+  const keys = Object.keys(row).sort();
+  for (const [i, left] of keys.entries()) {
+    const value = row[left];
+    if (Array.isArray(value)) {
+      yield { op: "stable", field: left };
+      const steps = [...new Set(value)];
+      for (const [pos, first] of steps.entries()) {
+        yield { op: "contains", field: left, step: first };
+        for (const second of steps.slice(pos + 1)) {
+          const reversed = bad.some((c) => {
+            const seq = c.values[left];
+            return Array.isArray(seq) && seq.includes(second) && seq.indexOf(second) < seq.indexOf(first);
+          });
+          if (reversed) yield { op: "before", field: left, first, second };
+        }
+      }
+    } else if (typeof value === "boolean") {
+      yield { op: "flag", field: left, value };
+    } else {
+      for (const right of keys.slice(i + 1)) {
+        if (typeof value === typeof row[right]) {
+          yield {
+            op: value === row[right] ? "eq" : "ne",
+            left,
+            right,
+            type: typeof value === "number" ? "number" : "string"
+          };
+        }
+      }
+    }
+  }
+}
+function fit(cases) {
+  const good = cases.filter((c) => c.receipt.ok), bad = cases.filter((c) => !c.receipt.ok);
+  if (!good.length || !bad.length) return { reason: "need-both-outcomes" };
+  const passes = new Map(good.map((c) => [fingerprint(c.values), c.id]));
+  for (const c of bad) {
+    const pass = passes.get(fingerprint(c.values));
+    if (pass) return { reason: "indistinguishable", conflict: [pass, c.id] };
+  }
+  const options = [];
+  const failures = bad.map((_, i) => ({ bit: 1n << BigInt(i), options: [] }));
+  for (const clause of hypotheses(good[0].values, bad)) {
+    if (!good.every((c) => test(clause, c.values) === true)) continue;
+    const results = bad.map((c) => test(clause, c.values));
+    if (results.includes(void 0)) continue;
+    const mask = results.reduce((m, pass, i) => pass ? m : m | 1n << BigInt(i), 0n);
+    if (!mask) continue;
+    for (const f of failures) if (f.bit & mask) f.options.push(options.length);
+    options.push({ clause, mask });
+  }
+  failures.sort((a, b) => a.options.length - b.options.length);
+  if (!failures[0].options.length) return { reason: "no-fit" };
+  const memo = /* @__PURE__ */ new Map([[0n, [[]]]]);
+  let budget = 5e4;
+  function cover(remaining) {
+    const known = memo.get(remaining);
+    if (known) return known;
+    const failure = failures.find((f) => f.bit & remaining);
+    const best2 = /* @__PURE__ */ new Map();
+    let shortest = Infinity;
+    for (const index of failure.options) {
+      if (--budget < 0) return void 0;
+      const tails = cover(remaining & ~options[index].mask);
+      if (!tails) return void 0;
+      for (const tail of tails) {
+        if (tail.length + 1 < shortest) {
+          shortest = tail.length + 1;
+          best2.clear();
+        }
+        if (tail.length + 1 === shortest && best2.size < 2) {
+          const path = [...tail, index].sort((a, b) => a - b);
+          best2.set(path.join(","), path);
+        }
+      }
+    }
+    const winners = [...best2.values()];
+    memo.set(remaining, winners);
+    return winners;
+  }
+  const best = cover((1n << BigInt(bad.length)) - 1n);
+  if (!best) return { reason: "budget" };
+  const rules = best.map((path) => path.map((i) => options[i].clause));
+  return rules.length > 1 ? { reason: "ambiguous", alternatives: rules } : { rule: rules[0] };
+}
+function inspect(rule, values) {
+  const results = rule.map((clause) => test(clause, values));
+  const missing = rule.filter((_, i) => results[i] === void 0);
+  const failed = rule.filter((_, i) => results[i] === false);
+  const verdict = missing.length ? "unknown" : failed.length ? "contradicted" : "supported";
+  return { verdict, missing, failed };
+}
+function challenges(rule, values, field) {
+  const steps = values[field];
+  if (!Array.isArray(steps)) throw new Error("expected a sequence");
+  const edits = [];
+  const tried = /* @__PURE__ */ new Set([JSON.stringify(steps)]);
+  function accepted(next) {
+    const key = JSON.stringify(next);
+    if (tried.has(key)) return false;
+    tried.add(key);
+    return inspect(rule, { ...values, [field]: next }).verdict === "supported";
+  }
+  for (let i = 0; i < steps.length; i++) {
+    if (accepted(steps.filter((_, j) => j !== i))) edits.push({ drop: i });
+    if (i + 1 === steps.length) break;
+    const next = [...steps];
+    next[i] = steps[i + 1];
+    next[i + 1] = steps[i];
+    if (accepted(next)) edits.push({ swap: [i, i + 1] });
+  }
+  return edits;
+}
+function replay(input) {
+  const history = [];
+  const retired = [];
+  const seen = /* @__PURE__ */ new Set();
+  let draft;
+  let failure = { reason: "need-both-outcomes" };
+  for (const batch of input.batches) {
+    if (draft) {
+      for (const item of batch.cases) {
+        const { verdict, failed } = inspect(draft.rule, item.values);
+        if (verdict === "unknown" || verdict === "supported" !== item.receipt.ok) {
+          retired.push(item.id);
+          draft = void 0;
+          break;
+        }
+        if (seen.has(fingerprint(item.values))) continue;
+        if (item.receipt.ok) draft.positiveCase ??= item.id;
+        if (failed.length === 1) draft.witnesses[draft.rule.indexOf(failed[0])] ??= item.id;
+      }
+    }
+    history.push(...batch.cases);
+    for (const item of batch.cases) seen.add(fingerprint(item.values));
+    if (!draft) {
+      const candidate = fit(history);
+      if ("reason" in candidate) {
+        failure = candidate;
+      } else {
+        draft = { rule: candidate.rule, at: batch.at, positiveCase: null, witnesses: candidate.rule.map(() => null) };
+      }
+    }
+  }
+  const route = { scope: input.scope, contract: input.contract };
+  const base = { ...route, retired, verdict: "unknown" };
+  if (!draft) return { ...base, state: "deferred", ...failure };
+  const { rule, at, positiveCase, witnesses } = draft;
+  const report = { ...base, rule, trainedThrough: at, positiveCase, witnesses };
+  if (!positiveCase || witnesses.includes(null)) return { ...report, state: "draft", reason: "need-later-evidence" };
+  const validated = { ...report, state: "validated" };
+  const { probe } = input;
+  if (!probe) return validated;
+  if (probe.scope !== route.scope || probe.contract !== route.contract) {
+    return { ...validated, reason: "different-route" };
+  }
+  const result = inspect(rule, probe.values);
+  if (probe.challenge && result.verdict === "supported") {
+    return { ...validated, ...result, challenges: challenges(rule, probe.values, probe.challenge) };
+  }
+  return { ...validated, ...result };
+}
+function fingerprint(values) {
+  return JSON.stringify(values, Object.keys(values).sort());
+}
+function verify(input) {
+  requireInput(input.length <= MAX_PACKET_CHARS, "verification input too large");
+  let keys = 0;
+  const data = JSON.parse(input, (_, value) => {
+    if (record(value)) keys += Object.keys(value).length;
+    return value;
+  });
+  const tokens = input.replace(/"(?:[^"\\]|\\.)*"/g, "");
+  requireInput((tokens.match(/:/g)?.length ?? 0) === keys, "duplicate JSON key");
+  requireInput(!/\.|\d[eE]/.test(tokens), "use plain JSON integers");
+  validate(data);
+  return JSON.stringify(replay(data));
+}
+var MAX_PACKET_CHARS;
+var init_verification = __esm({
+  "lib/verification.ts"() {
+    MAX_PACKET_CHARS = 256 * 1024;
+  }
+});
 
 // lib/render.ts
 var render_exports = {};
@@ -813,6 +1082,26 @@ function query(type, search, withRelations = false) {
 }
 var [, , cmd, ...args] = process.argv;
 switch (cmd) {
+  case "verify": {
+    if (args.length || process.stdin.isTTY) {
+      console.error("Usage: entity-learn verify < packet.json");
+      process.exitCode = 1;
+      break;
+    }
+    const { verify: verify2, MAX_PACKET_CHARS: MAX_PACKET_CHARS2 } = await Promise.resolve().then(() => (init_verification(), verification_exports));
+    try {
+      let input = "";
+      for await (const chunk of process.stdin.setEncoding("utf8")) {
+        input += chunk;
+        if (input.length > MAX_PACKET_CHARS2) throw new Error("verification input too large");
+      }
+      console.log(verify2(input));
+    } catch (error) {
+      console.error(error instanceof SyntaxError ? "Invalid verification JSON" : error.message);
+      process.exitCode = 1;
+    }
+    break;
+  }
   case "learn": {
     const command = args[0];
     if (!command) {
@@ -905,13 +1194,15 @@ Errors: ${results.errors.length}`);
     break;
   }
   default:
-    console.error("Commands: learn, query, render, types, pointers, serve");
+    console.error("Commands: learn, query, verify, types, pointers, bootstrap, render, serve");
+    console.error("  verify < packet.json  Replay reviews and check a new observation (read-only)");
     console.error("  learn <command> [--type <type>] [--ttl <seconds>]");
     console.error("  query [--type <type>] [--search <term>] [--related]");
-    console.error("  render <prompt>  \u2014 generate JSONL spec patches");
+    console.error("  bootstrap [--dry] [--max-sessions <count>]  Preview with --dry before replaying commands");
+    console.error("  render <prompt>  Generate JSON Lines for the viewer");
     console.error("  types");
     console.error("  pointers");
-    console.error("  serve [port]  \u2014 start the UI");
+    console.error("  serve [port]  Start the viewer from a source checkout");
 }
 export {
   discoverRelations,

@@ -1,0 +1,30 @@
+{
+  "scope": "demo",
+  "contract": "delivery/v1",
+  "batches": [
+    {
+      "at": 1,
+      "producer": "worker",
+      "cases": [
+        {"id":"a","values":{"request":"red","result":"red","steps":["weigh","scan","send"]},"receipt":{"id":"r1","by":"receiver","ok":true}},
+        {"id":"b","values":{"request":"red","result":"blue","steps":["weigh","scan","send"]},"receipt":{"id":"r2","by":"receiver","ok":false}},
+        {"id":"c","values":{"request":"red","result":"red","steps":["weigh","send","scan"]},"receipt":{"id":"r3","by":"receiver","ok":false}}
+      ]
+    },
+    {
+      "at": 2,
+      "producer": "worker",
+      "cases": [
+        {"id":"d","values":{"request":"white","result":"white","steps":["weigh","scan","send"]},"receipt":{"id":"r4","by":"receiver","ok":true}},
+        {"id":"e","values":{"request":"white","result":"red","steps":["weigh","scan","send"]},"receipt":{"id":"r5","by":"receiver","ok":false}},
+        {"id":"f","values":{"request":"white","result":"white","steps":["weigh","send","scan"]},"receipt":{"id":"r6","by":"receiver","ok":false}}
+      ]
+    }
+  ],
+  "probe": {
+    "scope":"demo",
+    "contract":"delivery/v1",
+    "values":{"request":"gold","result":"gold","steps":["scan","weigh","send"]},
+    "challenge":"steps"
+  }
+}
