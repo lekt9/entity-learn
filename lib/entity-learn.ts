@@ -595,6 +595,27 @@ export type { Pointer, PointerStore, ResolvedEntity, Relation };
 const [,, cmd, ...args] = process.argv;
 
 switch (cmd) {
+  case "verify": {
+    if (args.length || process.stdin.isTTY) {
+      console.error("Usage: entity-learn verify < packet.json");
+      process.exitCode = 1;
+      break;
+    }
+    const { verify, MAX_PACKET_CHARS } = await import("./verification.js");
+    try {
+      let input = "";
+      for await (const chunk of process.stdin.setEncoding("utf8")) {
+        input += chunk;
+        if (input.length > MAX_PACKET_CHARS) throw new Error("verification input too large");
+      }
+      console.log(verify(input));
+    } catch (error) {
+      console.error(error instanceof SyntaxError ? "Invalid verification JSON" : (error as Error).message);
+      process.exitCode = 1;
+    }
+    break;
+  }
+
   case "learn": {
     const command = args[0];
     if (!command) { console.error("Usage: entity-learn learn <command> [--type <type>] [--ttl <seconds>]"); process.exit(1); }
@@ -686,7 +707,8 @@ switch (cmd) {
     break;
   }
   default:
-    console.error("Commands: learn, query, render, types, pointers, serve");
+    console.error("Commands: learn, query, verify, render, types, pointers, serve");
+    console.error("  verify < packet.json  Test a learned check against later evidence");
     console.error("  learn <command> [--type <type>] [--ttl <seconds>]");
     console.error("  query [--type <type>] [--search <term>] [--related]");
     console.error("  render <prompt>  — generate JSONL spec patches");

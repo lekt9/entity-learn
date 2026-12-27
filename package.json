@@ -6,11 +6,19 @@
   "bin": {
     "entity-learn": "./bin/entity-learn.mjs"
   },
-  "files": ["bin", "lib", "SKILL.md"],
+  "files": ["bin", "lib", "SKILL.md", "examples/verify.json", "docs/verification.md", "scripts/verify-fabric.mjs"],
   "scripts": {
-    "build": "npx esbuild lib/entity-learn.ts --bundle --platform=node --format=esm --outfile=bin/entity-learn.mjs --banner:js='#!/usr/bin/env node'",
+    "build": "esbuild lib/entity-learn.ts --bundle --platform=node --format=esm --outfile=bin/entity-learn.mjs --banner:js='#!/usr/bin/env node'",
+    "typecheck": "tsc --noEmit --strict --noUncheckedIndexedAccess --target ES2022 --module NodeNext lib/verification.ts",
+    "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test",
+    "verify:fabric": "node scripts/verify-fabric.mjs",
     "learn": "node bin/entity-learn.mjs learn",
     "query": "node bin/entity-learn.mjs query"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
   },
   "keywords": ["agent", "memory", "bm25", "live", "pointer", "tool-call", "cli"],
   "license": "MIT"

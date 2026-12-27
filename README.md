@@ -37,6 +37,17 @@ entity-learn types      # what entity types exist
 entity-learn pointers   # all learned commands + schemas
 ```
 
+## Learn a check from corrections
+
+Run `node bin/entity-learn.mjs verify < examples/verify.json` in a checkout.
+The example learns that the delivered item must match the request and that scanning must happen before sending.
+It also finds a gap. Removing the weighing step still satisfies the check.
+
+`verify` reads labelled examples and an optional new observation from standard input.
+It leaves the pointer store alone and never runs recorded commands.
+A later batch must confirm each part of the check before it can judge a new observation.
+The result is advisory. [Try a correction or bind the same operation through Fabric MCP](docs/verification.md).
+
 ## How it works
 
 ### Learn

@@ -39,6 +39,14 @@ entity-learn types      # what entity types exist
 entity-learn pointers   # all learned commands + schemas
 ```
 
+## Check a result against earlier corrections
+
+Use `entity-learn verify < packet.json` for a local, read-only replay.
+Keep the producer's observations separate from the independent review.
+Supply the earlier examples in order and the new observation as an unlabelled probe.
+Treat `unknown` as a request for evidence. A proposed change to a trace needs its own review.
+The [example](examples/verify.json) and [protocol](docs/verification.md) show how to test a correction.
+
 ## How it works
 
 ### 1. Learn
