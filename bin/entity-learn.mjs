@@ -1194,14 +1194,15 @@ Errors: ${results.errors.length}`);
     break;
   }
   default:
-    console.error("Commands: learn, query, verify, render, types, pointers, serve");
-    console.error("  verify < packet.json  Test a learned check against later evidence");
+    console.error("Commands: learn, query, verify, types, pointers, bootstrap, render, serve");
+    console.error("  verify < packet.json  Replay reviews and check a new observation (read-only)");
     console.error("  learn <command> [--type <type>] [--ttl <seconds>]");
     console.error("  query [--type <type>] [--search <term>] [--related]");
-    console.error("  render <prompt>  \u2014 generate JSONL spec patches");
+    console.error("  bootstrap [--dry] [--max-sessions <count>]  Preview with --dry before replaying commands");
+    console.error("  render <prompt>  Generate JSON Lines for the viewer");
     console.error("  types");
     console.error("  pointers");
-    console.error("  serve [port]  \u2014 start the UI");
+    console.error("  serve [port]  Start the viewer from a source checkout");
 }
 export {
   discoverRelations,

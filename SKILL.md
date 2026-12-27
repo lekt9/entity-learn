@@ -1,128 +1,37 @@
-# entity-learn
+---
+name: entity-learn
+description: Reuse trusted JSON source commands, search their results, or check a workflow against independently reviewed examples.
+---
 
-Zero-copy live memory for agents. Learn tool call pointers, query with BM25 across all sources.
+# Entity Learn
 
-## What it does
+Choose the smallest operation that can answer the question. Use a known source for a count or status. Use `verify` when the claim depends on several observations or their order.
 
-Instead of storing data, `entity-learn` stores **pointers** — the commands that produce data. Every query replays the command and gets live results. The "database" is a list of shell commands + auto-inferred field mappings.
+Use `entity-learn` on the command line or run `node bin/entity-learn.mjs` from the directory containing this file. Start with `node bin/entity-learn.mjs verify < examples/verify.json` to test the installation offline. The [README](README.md) includes a self-contained search example.
 
-```
-learn "gh api '...'"  →  observes output  →  infers schema  →  saves pointer
-query --search "..."  →  replays commands  →  BM25 ranks     →  returns live data
-```
+## Find a record
 
-## When to use this skill
+1. Inspect `entity-learn types` and `entity-learn pointers` before replaying commands. Pointers contain executable shell commands. Check that each selected command is authorized and read-only.
+2. Limit the query to the relevant type where possible. For example, `entity-learn query --type issue --search timeout` ranks matching text with BM25. The `--related` flag resolves all sources, even with a type filter. Treat suggested links as leads.
+3. When a source is missing, use `entity-learn learn '<trusted command>' --type issue` only for a command you have inspected and may repeat. It runs immediately using `/bin/zsh`. Prefer an absolute path for local files. Avoid commands that embed secrets, spend money or change state.
 
-- When you need to remember where data lives across CLIs, APIs, and files
-- When you want cross-source search (issues + deals + emails + metrics in one query)
-- When you're building a generative UI that needs to render live data
-- When an agent should learn from its own tool calls
-- Instead of copying data into a store that goes stale
+The store at `~/.agent-org/pointers.json` contains commands, field mappings and cached JSON. The cache lasts 300 seconds by default. A failed refresh can return older results. Check the source directly before claiming a value is current. Do not share the store or full commands with sensitive data.
 
-## CLI
+## Check a claim
 
-```bash
-# Teach it a source (run once, saved forever)
-entity-learn learn "gh api 'repos/owner/repo/issues?state=open'"
-entity-learn learn "curl -s 'https://api.npmjs.org/downloads/point/last-week/pkg'"
-entity-learn learn "gws gmail users messages list --params '{\"userId\":\"me\",\"q\":\"in:inbox\"}'" --type email
-entity-learn learn "jq '.leads' pipeline.json" --type deal
-entity-learn learn "cat data.json" --type custom_thing --ttl 60
+Run `entity-learn verify < packet.json`. Start with the [delivery example](examples/verify.json) and the [replay guide](docs/verification.md). The [Fabric binding](docs/verification.md#use-fabric-mcp) exposes the same read-only operation.
 
-# Query (always live, BM25 ranked)
-entity-learn query --search "windows crash ESM"
-entity-learn query --type issue --search "browser timeout"
-entity-learn query --type deal
+- Keep a separate history per scope and evidence format. Supply completed reviews in time order. Keep related variants together.
+- Record only what the worker could observe before review. Obtain outcomes from a separate reviewer or destination. Keep labels and case identifiers out of the values used for learning.
+- A new observation belongs in `probe` without its outcome. Use `probe.challenge` to ask for omissions and adjacent swaps that would still pass. Send those proposals to the independent evaluator for grading in isolation. Never execute them against a live account.
+- Retain corrections in the next packet. A correction can retire a rule. Its replacement stays a draft until later reviews show why each condition matters.
 
-# Inspect
-entity-learn types      # what entity types exist
-entity-learn pointers   # all learned commands + schemas
-```
+Report both `state` and `verdict`. A successful exit means the report was produced.
 
-## Check a result against earlier corrections
+| Verdict | Response |
+| --- | --- |
+| `supported` | Name the conditions met and the supporting evidence. Keep the original approval boundary. |
+| `contradicted` | Show the failed conditions. Recheck the outcome at the destination before claiming success. |
+| `unknown` | Withhold the claim. Inspect missing fields, competing rules, scope changes or missing later reviews. |
 
-Use `entity-learn verify < packet.json` for a local, read-only replay.
-Keep the producer's observations separate from the independent review.
-Supply the earlier examples in order and the new observation as an unlabelled probe.
-Treat `unknown` as a request for evidence. A proposed change to a trace needs its own review.
-The [example](examples/verify.json) and [protocol](docs/verification.md) show how to test a correction.
-
-## How it works
-
-### 1. Learn
-
-Run any command that produces JSON. `entity-learn` executes it, observes the output shape, and auto-infers:
-- **entity_type** — from command patterns (gh→issue, gmail→email) or `--type` override
-- **id_field** — scans for `id`, `number`, `key`, `slug`, etc.
-- **title_field** — scans for `title`, `name`, `subject`, etc.
-- **status_field** — scans for `status`, `state`, `stage`, etc.
-- **fields** — all primitive fields in the output
-
-The pointer (command + schema) is saved to `~/.agent-org/pointers.json`. The data itself is NOT saved — only cached briefly (TTL, default 5 min).
-
-### 2. Query
-
-Resolves all matching pointers by re-executing their commands. Results are normalized into a common entity shape:
-
-```json
-{
-  "id": "issue.76",
-  "type": "issue",
-  "title": "Windows: Server crashes on startup",
-  "status": "open",
-  "source_command": "gh api '...'",
-  "data": { "number": 76, "title": "...", "state": "open", ... }
-}
-```
-
-If `--search` is provided, all results are ranked using BM25 (TF-IDF with document length normalization). Search works across entity types — "Maven fundraising" finds deals, "windows crash" finds issues.
-
-### 3. Cache
-
-Results are cached per-pointer with a TTL (default 300s). Within TTL, queries return cached data instantly. After TTL, the command is re-executed for fresh data. Stale cache is used as fallback if the command fails.
-
-## Architecture
-
-```
-pointers.json (the entire "database")
-├── pointer: { command, entity_type, id_field, title_field, fields, ttl }
-├── pointer: { command, entity_type, id_field, title_field, fields, ttl }
-└── cache: { pointer_id → { data, fetched_at } }
-```
-
-That's it. No vector DB. No knowledge graph. No embeddings. Just a list of shell commands and the schema of what they return.
-
-## Integration with Claude Code
-
-Add to your `CLAUDE.md`:
-
-```markdown
-## Live Memory
-
-Use `entity-learn` for persistent, live-resolving memory across all data sources.
-
-Before searching manually, check if a pointer exists:
-  npx tsx ~/.agent-org/lib/entity-learn.ts query --search "your question"
-
-When you discover a useful command that returns JSON, teach it:
-  npx tsx ~/.agent-org/lib/entity-learn.ts learn "the command" --type entity_type
-
-The system learns from your tool calls and builds a searchable index of pointers.
-```
-
-## Integration with generative UI
-
-The resolver output is a normalized JSON entity. Point `json-render` at it for instant list+detail views of any entity type. New types auto-appear as you teach new sources.
-
-## Key insight
-
-Existing agent memory systems copy data into stores (vector DBs, knowledge graphs, context trees). This copies **nothing**. The "memory" is just a mapping: "to get issues, run this command; to get deals, run that command." Every query is live. The agent builds its own memory by using tools.
-
-## Files
-
-- `lib/entity-learn.ts` — core: learn, resolve, BM25, CLI (single file, zero deps)
-- `pointers.json` — the "database" (just command recipes + field mappings)
-
-## Novel contribution
-
-No existing system (MemGPT, A-MEM, ByteRover, Mem0, MaaS) does pointer-based live resolution from heterogeneous tool calls with BM25 cross-source search. They all copy data in. This doesn't.
+The caller owns the history and authenticates the reviewer. The verifier neither gathers sessions nor changes future behavior on its own. Keep simpler checks wherever they perform as well on later cases.

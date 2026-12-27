@@ -1,20 +1,3 @@
-// entity-learn — zero-copy live memory for agents
-/**
- * entity-learn — the core primitive.
- *
- * Run any command. Observe the output. Auto-infer entity schema.
- * Save as a pointer. Next query replays the command for live data.
- *
- * Usage:
- *   npx tsx entity-learn.ts learn "gh api repos/unbrowse-ai/unbrowse/issues?state=open"
- *   npx tsx entity-learn.ts learn "gws gmail users messages list --params '{...}'" --type email
- *   npx tsx entity-learn.ts learn "jq '.leads' ~/.hermes/skills/vc-rolodex/data/pipeline.json"
- *   npx tsx entity-learn.ts query --type issue
- *   npx tsx entity-learn.ts query --type issue --search windows
- *   npx tsx entity-learn.ts types
- *   npx tsx entity-learn.ts pointers
- */
-
 import { execSync } from "child_process";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
@@ -707,12 +690,13 @@ switch (cmd) {
     break;
   }
   default:
-    console.error("Commands: learn, query, verify, render, types, pointers, serve");
-    console.error("  verify < packet.json  Test a learned check against later evidence");
+    console.error("Commands: learn, query, verify, types, pointers, bootstrap, render, serve");
+    console.error("  verify < packet.json  Replay reviews and check a new observation (read-only)");
     console.error("  learn <command> [--type <type>] [--ttl <seconds>]");
     console.error("  query [--type <type>] [--search <term>] [--related]");
-    console.error("  render <prompt>  — generate JSONL spec patches");
+    console.error("  bootstrap [--dry] [--max-sessions <count>]  Preview with --dry before replaying commands");
+    console.error("  render <prompt>  Generate JSON Lines for the viewer");
     console.error("  types");
     console.error("  pointers");
-    console.error("  serve [port]  — start the UI");
+    console.error("  serve [port]  Start the viewer from a source checkout");
 }

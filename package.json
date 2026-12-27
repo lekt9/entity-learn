@@ -1,7 +1,7 @@
 {
   "name": "entity-learn",
   "version": "0.1.0",
-  "description": "Zero-copy live memory for agents. Learn tool call pointers, query with BM25.",
+  "description": "Search JSON sources with BM25 and learn read-only checks from reviewed examples.",
   "type": "module",
   "bin": {
     "entity-learn": "./bin/entity-learn.mjs"

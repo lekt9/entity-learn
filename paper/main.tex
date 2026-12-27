@@ -7,7 +7,6 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{listings}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{graphicx}
@@ -23,13 +22,9 @@
 \usepackage{multirow}
 \usepackage{url}
 \usepackage[numbers]{natbib}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 
-\newtheorem{definition}{Definition}
-\newtheorem{theorem}{Theorem}
 
 % ─── Colours ────────────────────────────────────────────────────────────────
 \definecolor{codeblue}{rgb}{0.08,0.38,0.74}
@@ -38,27 +33,7 @@
 \definecolor{codebg}{rgb}{0.97,0.97,0.97}
 \definecolor{accentblue}{rgb}{0.08,0.38,0.74}
 
-% ─── Code listings ──────────────────────────────────────────────────────────
-\lstdefinestyle{typescript}{
-  backgroundcolor=\color{codebg},
-  commentstyle=\color{codegreen}\itshape,
-  keywordstyle=\color{codeblue}\bfseries,
-  stringstyle=\color{orange},
-  basicstyle=\ttfamily\footnotesize,
-  breakatwhitespace=false,
-  breaklines=true,
-  keepspaces=true,
-  numbers=left,
-  numbersep=5pt,
-  numberstyle=\tiny\color{codegray},
-  showspaces=false,
-  showstringspaces=false,
-  tabsize=2,
-  frame=single,
-  framerule=0.4pt,
-  rulecolor=\color{codegray},
-}
-\lstset{style=typescript}
+
 
 % ─── Section formatting ─────────────────────────────────────────────────────
 \titleformat{\section}{\large\bfseries\color{accentblue}}{\thesection.}{0.5em}{}
@@ -90,7 +65,7 @@
 \begin{document}
 
 \title{\textbf{Entity-Learn: Zero-Copy Live Memory for Autonomous Agents}\\[6pt]
-\large\textit{Command Pointer Replay, Auto-Schema Inference, and Cross-Source BM25 Retrieval}}
+\large\textit{Command Replay, Cross-Source Retrieval and Workflow Verification}}
 
 \author{%
   Lewis Tham\\[6pt]
@@ -103,16 +78,14 @@
 
 % ─── Abstract ────────────────────────────────────────────────────────────────
 \begin{abstract}
-Existing memory systems for LLM agents copy data into dedicated stores---vector databases, knowledge graphs, or structured files---creating a fundamental tension between freshness and fidelity.
-We present \textbf{Entity-Learn}, a \emph{zero-copy} memory architecture that stores only \emph{command pointers}---the shell commands or API calls that produce data---and replays them at query time to obtain live results.
-Entity-Learn automatically infers entity schemas (type, ID field, title field, status field) from JSON output without any LLM call, discovers cross-entity relations through pattern matching, and ranks results across heterogeneous sources using BM25.
-A bootstrap mechanism mines prior agent session histories for recurring data-producing commands, auto-populating the pointer store from real usage patterns.
-The entire system requires zero external infrastructure---no vector database, no graph database, no embedding service---with all state stored in a single 31.9\,KB JSON file.
-In a production deployment spanning 50 pointers across 31 entity types, Entity-Learn resolves 400 entities from 7 data source categories, discovers 525 cross-entity relations (79\% of entities linked), and serves warm queries in 57--128\,ms.
-A single \texttt{bootstrap} invocation mines 200 agent session files in 0.69\,s, discovering 32 new data-producing commands across analytics, CRM, email, messaging, and code hosting APIs.
+Entity-Learn stores commands that retrieve JSON records, infers a schema from each result and ranks records across sources with BM25.
+The term \emph{zero-copy} describes the reuse of a command without a separate search index. The implementation also writes a local cache of the returned data. A refresh can fail, so a record can be older than its cache lifetime.
+In the original deployment, 50 pointers across 31 entity types resolved 400 entities from seven source categories. Warm queries took 57--128\,ms.
+A separate verification command learns checks from reviewed examples and asks which omitted or reordered steps would still pass.
+We describe its validation procedure with a synthetic delivery example. The retrieval measurements predate this extension.
 
 \medskip
-\noindent\textbf{Keywords:} Agent memory, Zero-copy architecture, Command pointers, Schema inference, BM25, Cross-source retrieval, Session history mining, LLM agents
+\noindent\textbf{Keywords:} Agent memory, command replay, BM25, workflow verification, independent review
 \end{abstract}
 
 % ═════════════════════════════════════════════════════════════════════════════
@@ -127,26 +100,21 @@ Current approaches to agent memory fall into three categories:
 (2)~\emph{LLM-curated stores} that use the language model itself to structure and maintain knowledge~\cite{byterover2026, memos2025},
 and (3)~\emph{session buffers} that maintain working memory within a conversation~\cite{memtool2025, memoryr1_2025}.
 
-All three share a fundamental limitation: they store \emph{data}, not \emph{access patterns}.
-The moment data is copied, it begins to decay.
-A GitHub issue's status changes, a CRM deal advances, an email thread grows---and the stored snapshot diverges from reality.
-Systems compensate with periodic refresh, change detection, or TTL-based invalidation, but these add complexity and can never guarantee freshness at query time.
+When an issue changes status, a saved copy diverges from the source until the next refresh. A \emph{command pointer} records how to obtain another observation. For example, the user can teach the system a command that reads issues from an API. The system retains the command, an inferred schema and a cache entry. At query time it can reuse that entry or run the command again.
 
-We propose a different primitive: \textbf{the command pointer}.
-Instead of copying the result of \texttt{gh api repos/org/repo/issues}, Entity-Learn stores the command itself along with an auto-inferred schema of its output.
-At query time, the command is re-executed, producing live data that is immediately shaped, ranked, and linked to entities from other sources.
+Retrieving a result and evaluating it are separate problems. A delivery worker can report success after sending the wrong item. To test the claim, the caller needs evidence such as the request, the observed item and a receiver's assessment.
 
-This \emph{zero-copy} approach yields five properties that distinguish Entity-Learn from all prior work:
+Five properties describe the retrieval system.
 
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Guaranteed freshness.} Data is fetched at query time, not at storage time. There is no staleness window.
-  \item \textbf{Zero infrastructure.} No vector database, no graph database, no embedding model. The entire state is a single JSON file.
+  \item \textbf{Refresh on demand.} A read after expiry attempts to refresh the entry. On failure it may return an older record.
+  \item \textbf{Local storage.} A single JSON file holds pointer metadata and the cached responses. Search runs in memory.
   \item \textbf{Automatic schema inference.} Entity types, ID fields, title fields, and status fields are inferred from JSON output without any LLM call.
-  \item \textbf{Session history mining.} A bootstrap mechanism scans prior agent sessions for recurring data-producing commands, auto-populating the pointer store.
+  \item \textbf{Command discovery.} An optional preview identifies recurring data access commands in a local session archive.
   \item \textbf{Cross-source retrieval.} BM25 ranking across heterogeneous entity types enables unified search without embeddings.
 \end{enumerate}
 
-Entity-Learn is deployed in production as a skill for Claude Code agents, where it manages 30+ entity types across GitHub, Gmail, Google Calendar, CRM systems, analytics endpoints, and local JSON files.
+The original deployment served Claude Code agents across GitHub, Gmail, calendars, CRM systems, analytics endpoints and local JSON files.
 
 
 % ═════════════════════════════════════════════════════════════════════════════
@@ -194,7 +162,7 @@ Both validate the design choices in Entity-Learn: lightweight retrieval (BM25 ov
 \section{System Design}
 \label{sec:design}
 
-Entity-Learn has four components: \textbf{Learn} (pointer creation with schema inference), \textbf{Resolve} (live data fetching with caching), \textbf{Query} (cross-source BM25 retrieval with relation discovery), and \textbf{Bootstrap} (session history mining).
+The retrieval subsystem has four components. Learn records a command and its schema. Resolve obtains the data. Query ranks records and optionally links them across sources. Bootstrap discovers previously used commands. Verify operates separately on evidence supplied by the caller.
 
 \subsection{Architecture Overview}
 
@@ -212,8 +180,8 @@ Entity-Learn has four components: \textbf{Learn} (pointer creation with schema i
 \node[box, right=of learn] (schema) {Schema Inference};
 \node[store, right=of schema] (store) {\texttt{pointers.json}};
 \node[box, below=of store] (resolve) {Resolve};
-\node[box, left=of resolve] (bm25) {BM25 Rank};
-\node[box, left=of bm25] (relations) {Relation Discovery};
+\node[box, left=of resolve] (bm25) {Link records};
+\node[box, left=of bm25] (relations) {Rank};
 \node[box, above=of learn] (bootstrap) {Bootstrap};
 \node[box, right=of resolve] (cache) {TTL Cache};
 
@@ -231,7 +199,7 @@ Entity-Learn has four components: \textbf{Learn} (pointer creation with schema i
 \draw[arrow, dashed] (cache) -- (apis);
 
 \end{tikzpicture}
-\caption{Entity-Learn architecture. The pointer store holds command strings and inferred schemas. At query time, Resolve re-executes commands (with TTL caching), ranks results with BM25, and links entities through relation discovery. Bootstrap auto-populates pointers from session history.}
+\caption{Retrieval path. The store holds commands, inferred schemas and cached responses. Resolve checks cache age before running a command. Query can link related entities and rank matching text. Verify runs independently of this path.}
 \label{fig:architecture}
 \end{figure*}
 
@@ -266,12 +234,11 @@ The system:
       \item Title: \texttt{title}, \texttt{name}, \texttt{subject}, \texttt{summary}, \texttt{description}, \ldots
       \item Status: \texttt{status}, \texttt{state}, \texttt{stage}, \texttt{phase}, \texttt{priority}, \ldots
     \end{itemize}
-  \item \textbf{Computes confidence}: $c = 0.5 + 0.2 \cdot \mathbb{1}[\text{id found}] + 0.2 \cdot \mathbb{1}[\text{title found}] + 0.1 \cdot \mathbb{1}[\text{status found}]$.
-  \item \textbf{Stores} the pointer. If a pointer for the same command exists, it is updated rather than duplicated.
+  \item \textbf{Scores the schema.} Start with 0.5, add 0.2 each for ID and title, and add 0.1 for status. This measures field coverage.
+  \item \textbf{Saves} the pointer and response. Relearning the same command replaces its metadata.
 \end{enumerate}
 
-The key insight is that schema inference operates on a small sample (5 items) and uses only string matching against known field-name conventions.
-No LLM call is required, making the operation deterministic and sub-millisecond.
+The method samples up to five items. It matches field names against ranked candidate lists without a model call. Later records can contain fields missing from the sample.
 
 \begin{algorithm}[t]
 \caption{Schema Inference}
@@ -312,38 +279,19 @@ Otherwise, the command is re-executed:
   \item Parse the JSON output.
   \item Update the cache entry with a fresh timestamp.
   \item Increment the pointer's \texttt{use\_count} and \texttt{last\_used}.
-  \item On failure, return stale cache if available; otherwise \texttt{null}.
+  \item On failure, return the last cached value if one exists. Otherwise return \texttt{null}.
 \end{enumerate}
 
-For pageable commands (those with \texttt{per\_page}, \texttt{limit}, or \texttt{pageSize} parameters), Resolve supports pagination by appending \texttt{\&page=N} to the command URL.
-
-The TTL cache provides a crucial optimization: during a single agent session, multiple queries to the same entity type reuse cached results.
-The default TTL of 300 seconds balances freshness against API rate limits.
-Stale-on-error fallback ensures graceful degradation when upstream services are temporarily unavailable.
-
+The stored command determines pagination. Resolve runs it as saved. A caller that needs several pages must provide a command that combines them into a single valid JSON result.
 
 \subsection{Query: Cross-Source BM25 Retrieval}
 \label{sec:query}
 
-Entity-Learn's query system resolves all matching pointers, normalizes the results into a uniform entity representation, ranks them with BM25, and optionally discovers cross-entity relations.
+With relation discovery enabled, Query resolves all pointers and builds links before filtering by entity type. Otherwise it can restrict resolution to the requested type. A search term enables BM25 ranking.
 
 \subsubsection{Entity Normalization}
 
-Each resolved JSON result is transformed into a \texttt{ResolvedEntity}:
-
-\begin{lstlisting}[language=Java,caption={ResolvedEntity structure}]
-interface ResolvedEntity {
-  id: string;
-  type: string;        // e.g., "issue", "email"
-  title: string;       // from title_field
-  status?: string;     // from status_field
-  source_command: string;
-  data: Record<string, unknown>;
-  related?: Relation[];
-}
-\end{lstlisting}
-
-The normalization handles three result shapes uniformly: arrays yield one entity per element; objects yield a single entity; objects-of-objects yield one entity per value, using the key as the ID.
+An array yields one record per element. A single object gives one record. An object keyed by record identifiers yields one per value. The normalized record contains an ID, type, title, optional status, source command, data and optional related records. For example, an issue with number 76 can be addressed as \texttt{issue.76}.
 
 \subsubsection{BM25 Ranking}
 
@@ -356,16 +304,16 @@ The standard BM25 scoring function ranks entities:
 
 where $f(t, e)$ is the term frequency of $t$ in entity $e$, $|e|$ is the document length, $\overline{|e|}$ is the average document length across all entities, and we use $k_1 = 1.5$, $b = 0.75$ (standard defaults).
 
-BM25 is particularly effective for agent memory because agent queries tend to contain specific identifiers (issue numbers, email addresses, project names) where exact lexical matching outperforms semantic similarity.
+BM25 works directly on the text available for ranking. Numeric fields can be absent from this text, which matters for the identifier queries in Section~\ref{sec:eval}.
 
 \subsubsection{Cross-Entity Relation Discovery}
 \label{sec:relations}
 
-After resolving and ranking, Entity-Learn discovers relations between entities through five pattern-matching strategies:
+Before filtering or ranking the results of a related query, Entity-Learn looks for five kinds of shared values.
 
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
   \item \textbf{Email matching}: Entities sharing email addresses (regex-extracted from all string fields).
-  \item \textbf{ID references}: Values matching patterns like \texttt{\#123}, \texttt{issue/456}, or prefixed identifiers.
+  \item \textbf{ID references.} Shared issue or pull request references such as \texttt{\#123}.
   \item \textbf{Version tags}: Shared version strings (e.g., \texttt{v1.2.3}).
   \item \textbf{Name matching}: Shared person or organization names across entity types.
   \item \textbf{Value overlap}: Any distinctive string value (3--60 chars, excluding URLs, dates, and common status words) appearing in 2--8 entities.
@@ -376,7 +324,7 @@ Two entities sharing a value are linked.
 Values appearing in more than 8 entities are considered non-distinctive and excluded.
 Each entity retains at most 10 relations.
 
-This approach discovers relations like ``this GitHub issue was filed by the same person who sent this email'' or ``this CRM deal references the same company as this calendar event'' without any explicit graph construction.
+A matching value is evidence for a possible link. A shared name alone cannot establish that two accounts belong to the same person.
 
 
 \subsection{Bootstrap: Session History Mining}
@@ -385,59 +333,57 @@ This approach discovers relations like ``this GitHub issue was filed by the same
 The bootstrap mechanism scans Claude Code session history (\texttt{\textasciitilde/.claude/projects/} JSONL files) for Bash tool calls that:
 
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item Match data-producing patterns (48 regex patterns covering \texttt{gh api}, \texttt{curl}, \texttt{gws}, \texttt{jq}, and API-specific URLs).
-  \item Were used at least twice across sessions (frequency threshold filters noise from one-off exploratory commands).
+  \item Match a known data access pattern for tools such as \texttt{gh api}, \texttt{curl}, \texttt{gws} or \texttt{jq}.
+  \item Occur at least twice in the scanned files.
   \item Do not already exist as pointers.
-  \item Do not match skip patterns (localhost, health checks, write operations).
+  \item Pass the built-in filters for common unwanted commands.
 \end{enumerate}
 
 Commands are normalized by stripping variable substitutions and pipe chains, then deduplicated by \texttt{(type, normalized\_command)} key.
 The most frequently used commands are taught first.
 
-Bootstrap effectively extracts the agent's implicit data-access knowledge---the commands it has learned to use for specific entity types---and compiles it into explicit, reusable pointers.
-A single \texttt{bootstrap} invocation typically discovers 30--50 entity types from 200 session files.
+A dry run lists candidates without learning them. The filters cannot establish that past commands are safe to run. The operator must inspect the commands and the data they may return.
 
+\subsection{Verify: Learning a Check}
+\label{sec:verify}
 
-% ═════════════════════════════════════════════════════════════════════════════
+The caller supplies a task scope, a versioned definition of the observations and a sequence of reviewed batches. Each case pairs observations with a separate pass or fail decision. The producer and reviewer identifiers must differ. The host authenticates them and preserves the order in which evidence became available.
+
+\textbf{Search.} Candidate conditions test Boolean values, compare two fields of the same type, check a required step or its order, or ask whether a sequence stayed constant. A condition must hold on every successful case. Each remaining condition excludes a subset of the failures. The verifier searches for the smallest set of conditions that together excludes every failure. It defers when the shortest explanation is ambiguous, when the evidence is insufficient or when the search budget runs out.
+
+\textbf{Later evidence.} A unique solution starts as a draft. To validate it, later batches must contain a new success and, for each condition, a failure that violates only that condition. This tests the simpler rule obtained by removing the condition. Copying old observations under new identifiers earns no credit. A later review that disagrees with the rule, or lacks a required observation, withdraws it. A replacement must earn its own evidence.
+
+\textbf{Example.} A receiver approves a delivery of the requested item after scanning. Other cases fail because the worker sends a different item or scans after dispatch. The first validated rule checks the item and scan order. The verifier then proposes single deletions and adjacent swaps that still pass. One proposal omits weighing.
+
+If the receiver rejects that omission, the earlier rule retires. The new draft also requires weighing. A later batch with one success and three separate failures validates all three conditions. The same omission now fails. This is a regression check on synthetic records. To estimate performance on future work, one must hold out entire incidents and score abstentions separately.
+
+The \href{https://github.com/lekt9/entity-learn/blob/main/docs/verification.md}{replay guide} shows the single-packet interface. The verifier has no execution or storage role.
+
 \section{Formal Properties}
 \label{sec:formal}
 
-\subsection{Freshness Guarantee}
+\subsection{Cache Age and Source Freshness}
 
-\begin{definition}[Data Freshness]
-For a query at time $t_q$, let $t_d$ be the timestamp of the data returned. A memory system has \emph{staleness window} $\delta = t_q - t_d$.
-\end{definition}
+Let $t_f$ be the time of a successful fetch, $t_q$ the time Resolve checks the entry, and $T$ its configured lifetime. Under a monotonic clock, the ordinary cache-hit path requires
+\[
+  0 \leq t_q - t_f < T.
+\]
+This bounds the local age of a cache hit at lookup. It says nothing about when the source last changed. The default lifetime is 300 seconds.
 
-\begin{theorem}[Zero Staleness]
-Entity-Learn's staleness window $\delta$ is bounded by the execution time of the underlying command: $\delta \leq t_{\text{exec}}$, where $t_{\text{exec}}$ is the wall-clock time of the command execution.
-\end{theorem}
-
-\begin{proof}
-When the TTL cache is expired (or on first access), Resolve executes the command at time $t_q$, obtaining data timestamped at $t_q + t_{\text{exec}}$.
-The returned data is therefore at most $t_{\text{exec}}$ old.
-Since $t_{\text{exec}} < 30$s (the timeout bound), $\delta < 30$s.
-\end{proof}
-
-Snapshot-based systems have $\delta = t_q - t_{\text{snapshot}}$, which grows without bound unless a refresh mechanism is triggered.
-Even with periodic refresh at interval $R$, $\delta \leq R$, and $R$ must be balanced against API rate limits and storage costs.
+If the entry has expired, Resolve attempts another fetch. On failure it can serve the old entry. Repeated failures can extend its age indefinitely. A 30-second command timeout limits an individual attempt. An agent that needs a freshness guarantee must obtain a trustworthy timestamp or a separate confirmation at the source.
 
 \subsection{Storage Complexity}
 
-Let $n$ be the number of entity types and $k$ be the average number of fields per type.
+Let $p$ denote the number of pointers, $c$ and $s$ their mean command and schema sizes in bytes, and $B$ the total bytes of cached responses. Storage scales as
+\[
+  O\bigl(p(c+s)+B\bigr).
+\]
+Here $B$ includes retained expired entries. Expiry determines when the reader attempts a refresh. It does not erase the stored response. The verifier adds no records to this file.
 
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Entity-Learn}: $O(n \cdot (|c| + k))$ where $|c|$ is the average command string length. In practice, the pointer-only store is 31.9\,KB for 50 pointers across 31 entity types.
-  \item \textbf{Snapshot stores}: $O(n \cdot m \cdot k)$ where $m$ is the number of entities per type. For 30 types averaging 100 entities each, this is megabytes before embeddings.
-  \item \textbf{Vector stores}: Add $O(n \cdot m \cdot d)$ for embedding dimension $d$ (typically 768--1536).
-\end{itemize}
-
-
-% ═════════════════════════════════════════════════════════════════════════════
-% ═════════════════════════════════════════════════════════════════════════════
 \section{Evaluation}
 \label{sec:eval}
 
-We evaluate Entity-Learn on a production deployment managing real-world data across a startup's operational ecosystem. All measurements are from live runs against authentic data sources, not synthetic benchmarks.
+The following measurements describe the original retrieval deployment. They do not measure verifier accuracy, learning speed or performance on new workflows.
 
 \subsection{Deployment Overview}
 
@@ -453,7 +399,7 @@ The production pointer store contains 50 learned pointers spanning 31 entity typ
   \item \textbf{Operational}: loose ends, bugs, spreadsheets, org-loop state (via \texttt{jq} + \texttt{gws sheets})
 \end{itemize}
 
-The pointer-only store (excluding cache) is 31.9\,KB. With TTL cache populated, the full store is 1.9\,MB---still three orders of magnitude smaller than the equivalent snapshot store would be.
+The pointer metadata occupied 31.9\,KB. With the cache populated the complete store occupied 1.9\,MB.
 
 \subsection{Cross-Source Retrieval}
 
@@ -476,7 +422,7 @@ Search + relations (warm) & 75 & 128ms \\
 \end{tabular}
 \end{table}
 
-Cold queries pay a one-time cost for live API fetching. Once cached (TTL = 300s), subsequent queries resolve in under 130\,ms including BM25 ranking and relation discovery. The cold cross-source search is dominated by network round-trips to 50 distinct API endpoints; within a single agent session, the TTL cache amortizes this to a single fetch per pointer.
+The measured warm queries finished in under 130\,ms. On the first read, network round trips dominated the cost of resolving 50 pointers. Within the lifetime of a successful fetch, later reads can reuse that response.
 
 \subsection{Relation Discovery}
 
@@ -494,19 +440,19 @@ Entities with $\geq$1 relation & 315 (79\%) \\
 Total relations discovered & 525 \\
 Avg relations per linked entity & 1.7 \\
 \midrule
-\multicolumn{2}{l}{\textbf{Relation types}} \\
-\quad value\_overlap & 148 \\
-\quad version & 50 \\
+\multicolumn{2}{l}{\textbf{Relations by matching method}} \\
+\quad name & 238 \\
+\quad value\_overlap & 212 \\
+\quad version & 55 \\
 \quad id\_ref & 14 \\
-\quad email & 4 \\
-\quad name & 2 \\
+\quad email & 6 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-79\% of entities are linked to at least one entity of a different type through shared values. The \texttt{value\_overlap} strategy (matching distinctive string values appearing in 2--8 entities) discovers the most relations, followed by \texttt{version} matching (shared version tags like \texttt{v0.4.4} linking releases to issues and pull requests).
+Among 400 entities, 315 (79\%) had at least one suggested link. Of 525 links, 47 crossed entity types. Name matches and shared values accounted for 450 links. Table~\ref{tab:relation-precision} reports the checks for each method.
 
-These relations enable queries like ``show me everything related to the v0.4.4 release'' to surface issues, pull requests, npm download stats, and changelog entries from four different data sources---without any explicit graph construction.
+A query about a release can therefore return issues and pull requests that mention the same version.
 
 \subsection{Query Latency Profile}
 
@@ -526,7 +472,7 @@ Full resolve (50 ptrs) & 17.7s & 90ms \\
 \end{tabular}
 \end{table}
 
-The dominant cost in cold queries is network I/O---executing 50 shell commands against remote APIs. Entity-Learn's cache transforms this into a sub-100ms operation for all subsequent queries within the TTL window. The BM25 ranking and relation discovery add negligible overhead ($<$15ms) on top of the data fetching step.
+In the full query the warm result took 90\,ms, compared with 17.7\,s for a cold read. These times depend on the upstream services and the set of requested pointers.
 
 \subsection{Bootstrap Coverage}
 
@@ -565,7 +511,7 @@ Bootstrap completes in under 1 second (dry run). The discovered commands span th
 
 \subsection{Freshness Verification}
 
-We verify Entity-Learn's freshness guarantee---the core claim that live pointer replay detects mutations invisible to snapshot-based systems---through three controlled mutation experiments.
+We tested refresh behavior with two controlled mutations and one direct comparison. In the first two experiments we cleared the cache before reading again.
 
 \textbf{Test 1: GitHub Issue Creation.} We snapshot the current issue list (20 open issues), create a new issue via \texttt{gh api}, wait 3 seconds for API propagation, clear the TTL cache, and re-query. The live system correctly reports 21 issues; the snapshot remains frozen at 20.
 
@@ -588,7 +534,7 @@ npm match & N/A & 3{,}125 = 3{,}125 & Yes \\
 \end{tabular}
 \end{table}
 
-All three tests confirmed. Live pointer replay detects mutations that snapshot-based systems miss by construction: the pointer store never held the data, so there is nothing to go stale.
+Both forced refreshes detected the changes, and the direct comparison matched. These experiments did not measure the age of normal cache hits or the behavior of a failed refresh.
 
 \subsection{BM25 vs.\ Vector Retrieval}
 
@@ -621,7 +567,7 @@ Embedding cost was 10.5 seconds for 400 entities---a one-time cost that must be 
 
 \subsection{Relation Discovery Precision}
 
-We verify the precision of Entity-Learn's cross-entity relation discovery by programmatically checking whether each discovered relation is factually correct: does the shared value actually appear in both linked entities?
+We checked whether the shared value appeared in both linked records. The resulting precision measures agreement on that value. It does not establish that the two records refer to the same real-world entity.
 
 \begin{table}[t]
 \centering\small
@@ -642,9 +588,9 @@ version & 45 & 55 & 81.8\% \\
 \end{tabular}
 \end{table}
 
-Overall precision is 98.1\% (515/525 relations factually correct). Cross-type precision---relations linking entities of different types---is 100\% (47/47).
+The shared-value check passed for 515 of 525 links (98.1\%), including all 47 links between different types.
 
-The 10 incorrect relations are false positives from short version strings (e.g., \texttt{v0.1}) matching in unrelated entities. Longer version strings like \texttt{v3.1.0} achieve perfect precision, suggesting a minimum-length filter on version matching would eliminate all observed false positives.
+All ten failures involved version matches. A stricter rule for short versions would need testing on separate records.
 
 % ═════════════════════════════════════════════════════════════════════════════
 \section{Discussion}
@@ -652,15 +598,15 @@ The 10 incorrect relations are false positives from short version strings (e.g.,
 
 \subsection{Tradeoffs}
 
-The zero-copy design has clear tradeoffs:
+Four operational choices affect how much trust a caller can place in a result.
 
-\textbf{Latency.} Live fetching adds 0.5--3s per query compared to cached retrieval. This is acceptable for agent workflows (where the agent is already making LLM calls at similar latencies) but would be prohibitive for real-time UI applications. The TTL cache mitigates this within a session.
+\textbf{Latency.} Each uncached source adds a command and its response time. In the original measurement, resolving a single type took 1.3 seconds cold and 57 milliseconds warm. The difference grows as the query spans more sources.
 
-\textbf{Availability.} Entity-Learn depends on upstream APIs being reachable. The stale-on-error fallback provides graceful degradation, but an agent operating offline cannot resolve pointers. Snapshot systems work offline by definition.
+\textbf{Availability.} When an upstream service is unreachable, a previous response may still be available. A caller cannot infer freshness from a successful read alone.
 
-\textbf{API costs.} Each query may trigger API calls. For rate-limited APIs (e.g., GitHub's 5000 requests/hour), heavy query patterns could exhaust quotas. The TTL cache bounds this: at 300s TTL, each pointer generates at most 12 API calls per hour.
+\textbf{API costs.} Cache hits reduce repeated calls. Failed refreshes and commands that request multiple pages can still generate substantial traffic.
 
-\textbf{Security.} Stored commands may contain authentication tokens or sensitive parameters. Entity-Learn inherits the security model of the host environment (the commands execute with the user's shell credentials), but the pointer store itself is a plaintext JSON file. Production deployments should ensure appropriate file permissions.
+\textbf{Data handling.} Stored commands run with the user's permissions. Both command strings and cached responses are plain text. Review commands before reuse, keep secrets out of arguments and restrict access to the store.
 
 \subsection{When to Use Pointers vs.\ Snapshots}
 
@@ -681,31 +627,26 @@ A hybrid approach---pointers for mutable entities, snapshots for reference data-
 \subsection{Relation to the Unbrowse Architecture}
 
 Entity-Learn was developed as part of the Unbrowse ecosystem~\cite{unbrowse2025}, which provides API-native browser automation for LLM agents.
-The pointer abstraction extends naturally to Unbrowse's domain: instead of storing web page content, an agent can store the API route that produces it, ensuring the ``memory'' of a web page is always its current state.
+The same abstraction can represent an API route that returns data for a web page. The route and the caller's access rights must still be valid at the time of replay.
 
 
 % ═════════════════════════════════════════════════════════════════════════════
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented Entity-Learn, a zero-copy memory architecture for autonomous agents that stores command pointers instead of data.
-By replaying commands at query time, Entity-Learn guarantees data freshness by construction---a property no snapshot-based system can achieve.
-Auto-schema inference, session history mining, BM25 cross-source retrieval, and pattern-based relation discovery provide a complete memory system in 771 lines of TypeScript with zero external infrastructure.
+A pointer records how to obtain an observation again. A verification rule states which observations must agree before a claim is supported. A cached read can be stale, and a rule can overlook a missing step. Both need a way to recover when new evidence arrives.
 
-The pointer abstraction suggests a broader principle: in an agent-native world where tools and APIs are first-class citizens, \emph{the recipe for data is more durable than the data itself}.
-Commands are stable; data is volatile.
-By storing the stable part and computing the volatile part on demand, we achieve both minimal storage and maximal freshness.
+For retrieval, compare a claim with a current source when freshness matters. For workflow verification, invite counterexamples, check them independently and require later evidence before reusing a repair. Where a direct read already answers the question, it remains a useful baseline.
 
-Entity-Learn is open-source and available as a skill for Claude Code and other agent hosts.
+The \href{https://github.com/lekt9/entity-learn}{project repository} includes the command-line tools, synthetic example and tests.
 
-
-% ═════════════════════════════════════════════════════════════════════════════
 \section*{Acknowledgments}
 
 We thank the Unbrowse community for dogfooding Entity-Learn across diverse workflows and providing feedback that shaped the bootstrap and relation discovery mechanisms.
 
 
 % ═════════════════════════════════════════════════════════════════════════════
+\clearpage
 \bibliographystyle{plainnat}
 
 \begin{thebibliography}{20}
@@ -740,6 +681,7 @@ MemTensor Team.
 \newblock MemOS: An Operating System for Memory-Augmented Generation (MAG) in Large Language Models.
 \newblock \emph{arXiv preprint arXiv:2505.22101}, 2025.
 
+\newpage
 \bibitem[Gao et~al.(2025)]{memtool2025}
 Y.~Gao, et~al.
 \newblock MemTool: Optimizing Short-Term Memory Management for Dynamic Tool Calling in LLM Agent Multi-Turn Conversations.
