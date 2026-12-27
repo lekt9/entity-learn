@@ -174,6 +174,27 @@ test("independent traces teach order and continuity without prescribing the step
   assert.equal(score(["one", "two"], ["only"]).verdict, "unknown");
   assert.equal(score(["one", "two", "one"]).verdict, "unknown");
   assert.equal(score(["two"]).verdict, "contradicted");
+  assert.equal(score(["two", "two"]).verdict, "contradicted");
+  assert.equal(score(["one", "one"]).verdict, "contradicted");
+  entire.batches.push(batch(3, [
+    obs("missing", { steps: ["two", "two"], contexts: ["next", "next"] }, false),
+  ]));
+  assert.equal(score(["one", "two"]).state, "validated");
+});
+
+test("never turn a decimal that rounds to an integer into a successful check", () => {
+  const data = structuredClone(input);
+  data.probe = { ...route, values: { sent: 3, received: 3 } };
+  for (const b of data.batches) for (const row of b.cases) {
+    const code = { red: 1, blue: 2, gold: 4 };
+    row.values.sent = code[row.values.sent];
+    row.values.received = code[row.values.received];
+  }
+  assert.equal(verify(data).verdict, "supported");
+  const raw = JSON.stringify(data).replace('"received":3', '"received":3.0000000000000001');
+  const result = spawnSync(process.execPath, [bin, "verify"], { input: raw, encoding: "utf8", timeout: 5000 });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
 });
 
 test("proposes unlabelled edits that a validated rule would still accept", () => {
@@ -241,4 +262,19 @@ test("the packaged example generates a new test, withdraws the rule and verifies
   assert.equal(repaired.state, "validated");
   assert.equal(repaired.verdict, "contradicted");
   assert.deepEqual(repaired.failed, [{ op: "contains", field: "steps", step: "weigh" }]);
+});
+
+test("rejects conflicting duplicate JSON keys, including escaped spellings", () => {
+  const raw = JSON.stringify(input);
+  for (const changed of [
+    raw.replace('"scope":"demo"', '"scope":"different","scope":"demo"'),
+    raw.replace('"ok":true', '"ok":false,"ok":true'),
+    raw.replace('"ok":true', '"o\\u006b":false,"ok":true'),
+  ]) {
+    const result = spawnSync(process.execPath, [bin, "verify"], { input: changed, encoding: "utf8", timeout: 5000 });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+  }
+  const tricky = 'quote" : "nested": 3.0 : x1e1 : ' + String.fromCharCode(92);
+  assert.equal(verify({ ...input, probe: { ...route, values: { sent: tricky, received: tricky } } }).verdict, "supported");
 });

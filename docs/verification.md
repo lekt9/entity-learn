@@ -61,7 +61,7 @@ The search starts with the failure that has the fewest explanations. It remember
 
 Validation tests each condition against the simpler version that omits it. It gives no guarantee against a different shortcut, an unseen error or a dishonest producer. Compare against direct lookup and existing checks on later work before reuse. A verdict grants no authority to run a command.
 
-The input limit is 262,144 UTF-16 code units, 32 batches, 128 cases and 24 fields per observation. Strings are nonempty, trimmed and at most 160 code units. Numbers are safe integers. Lists hold up to 16 strings. Exhausting 50,000 search choices in a fit gives `budget` and no verdict beyond `unknown`.
+The input limit is 262,144 UTF-16 code units, 32 batches, 128 cases and 24 fields per observation. Strings are nonempty, trimmed and at most 160 code units. Use unique JSON keys and safe integers written without a decimal point or exponent. Lists hold up to 16 strings. Exhausting 50,000 search choices in a fit gives `budget` and no verdict beyond `unknown`.
 
 ## Build and check
 

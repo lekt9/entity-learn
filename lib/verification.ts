@@ -87,8 +87,9 @@ function test(clause: Clause, row: Values): boolean | undefined {
     if (clause.op === "contains") return value.includes(clause.step);
     if (clause.op === "stable") return value.length < 2 ? undefined : value.every(v => v === value[0]);
     const a = value.indexOf(clause.first), b = value.indexOf(clause.second);
+    if (a < 0 || b < 0) return false;
     if (a !== value.lastIndexOf(clause.first) || b !== value.lastIndexOf(clause.second)) return undefined;
-    return a >= 0 && a < b;
+    return a < b;
   }
   const left = row[clause.left], right = row[clause.right];
   if (typeof left !== clause.type || typeof right !== clause.type) return undefined;
@@ -265,7 +266,14 @@ function fingerprint(values: Values) {
 
 export function verify(input: string): string {
   requireInput(input.length <= MAX_PACKET_CHARS, "verification input too large");
-  const data: unknown = JSON.parse(input);
+  let keys = 0;
+  const data: unknown = JSON.parse(input, (_, value: unknown) => {
+    if (record(value)) keys += Object.keys(value).length;
+    return value;
+  });
+  const tokens = input.replace(/"(?:[^"\\]|\\.)*"/g, "");
+  requireInput((tokens.match(/:/g)?.length ?? 0) === keys, "duplicate JSON key");
+  requireInput(!/\.|\d[eE]/.test(tokens), "use plain JSON integers");
   validate(data);
   return JSON.stringify(replay(data));
 }
